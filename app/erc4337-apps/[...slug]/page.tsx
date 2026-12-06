@@ -15,6 +15,14 @@ import { DataTable } from "@/components/data-table";
 import { DynamicBarChart } from "@/components/dynamic-bar-chart";
 import { DynamicBarChart2 } from "@/components/dynamic-bar-chart2";
 
+// Serve cached pages and refresh them in the background (data changes daily).
+export const revalidate = 3600;
+// No paths are built ahead of time; each chain/timeframe page is generated on
+// first visit, then cached and refreshed per `revalidate`.
+export async function generateStaticParams() {
+  return [];
+}
+
 type tParams = Promise<{ slug: string[] }>;
 
 export const metadata: Metadata = {

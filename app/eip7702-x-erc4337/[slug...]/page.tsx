@@ -15,6 +15,14 @@ import { DynamicBarChartAuthOps } from "@/components/dynamic-bar-chart-authcontr
 import { DynamicBarChart2 } from "@/components/dynamic-bar-chart2";
 import { SimpleLineChart } from "@/components/simple-line-chart";
 
+// Serve cached pages and refresh them in the background (data changes daily).
+export const revalidate = 3600;
+// No paths are built ahead of time; each chain/timeframe page is generated on
+// first visit, then cached and refreshed per `revalidate`.
+export async function generateStaticParams() {
+  return [];
+}
+
 type tParams = Promise<{ slug: string[] }>;
 
 export const metadata: Metadata = {

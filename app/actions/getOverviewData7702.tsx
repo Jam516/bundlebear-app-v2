@@ -1,3 +1,4 @@
+import { API_REVALIDATE_SECONDS } from "@/lib/cache";
 interface OverviewDataParams {
     chain: string;
     timeframe: string;
@@ -18,8 +19,9 @@ interface ChainData {
 }
 
 export async function getOverviewData7702({ chain, timeframe }: OverviewDataParams): Promise<ChainData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/eip7702-overview?chain=${chain}&timeframe=${timeframe}`);
-    // , { next: { revalidate: 3600 } }
+    const response = await fetch(`https://bundlebear-api.onrender.com/eip7702-overview?chain=${chain}&timeframe=${timeframe}`, {
+        next: { revalidate: API_REVALIDATE_SECONDS },
+    });
 
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
