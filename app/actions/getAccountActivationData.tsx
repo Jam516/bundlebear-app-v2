@@ -1,3 +1,5 @@
+import { API_REVALIDATE_SECONDS } from "@/lib/cache";
+
 interface ActivationDataParams {
     chain: string;
     timeframe: string;
@@ -9,7 +11,9 @@ interface ActivationData {
 }
 
 export async function getActivationData({ chain, timeframe }: ActivationDataParams): Promise<ActivationData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/erc4337-activation?chain=${chain}&timeframe=${timeframe}`);
+    const response = await fetch(`https://bundlebear-api.onrender.com/erc4337-activation?chain=${chain}&timeframe=${timeframe}`, {
+        next: { revalidate: API_REVALIDATE_SECONDS },
+    });
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
     }

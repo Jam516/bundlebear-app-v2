@@ -1,3 +1,5 @@
+import { API_REVALIDATE_SECONDS } from "@/lib/cache";
+
 interface AppDataParams {
     chain: string;
     timeframe: string;
@@ -9,7 +11,9 @@ interface AppData {
 }
 
 export async function getAppData7702({ chain, timeframe }: AppDataParams): Promise<AppData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/eip7702-apps?chain=${chain}&timeframe=${timeframe}`);
+    const response = await fetch(`https://bundlebear-api.onrender.com/eip7702-apps?chain=${chain}&timeframe=${timeframe}`, {
+        next: { revalidate: API_REVALIDATE_SECONDS },
+    });
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
     }

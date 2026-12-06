@@ -15,6 +15,14 @@ import { FACTORY_BARS } from '@/components/bar-config';
 import { deployercolumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
 
+// Serve cached pages and refresh them in the background (data changes daily).
+export const revalidate = 3600;
+// No paths are built ahead of time; each chain/timeframe page is generated on
+// first visit, then cached and refreshed per `revalidate`.
+export async function generateStaticParams() {
+  return [];
+}
+
 type tParams = Promise<{ slug: string[] }>;
 
 export const metadata: Metadata = {

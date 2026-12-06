@@ -1,4 +1,4 @@
-// import { unstable_noStore as noStore } from "next/cache";
+import { API_REVALIDATE_SECONDS } from "@/lib/cache";
 
 interface PaymasterDataParams {
     chain: string;
@@ -15,9 +15,9 @@ interface PaymasterData {
 }
 
 export async function getPaymasterData({ chain, timeframe }: PaymasterDataParams): Promise<PaymasterData> {
-    // noStore();
-    const response = await fetch(`https://bundlebear-api.onrender.com/paymaster?chain=${chain}&timeframe=${timeframe}`);
-    // , { next: { revalidate: 30 } }
+    const response = await fetch(`https://bundlebear-api.onrender.com/paymaster?chain=${chain}&timeframe=${timeframe}`, {
+        next: { revalidate: API_REVALIDATE_SECONDS },
+    });
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
     }

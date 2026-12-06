@@ -1,4 +1,4 @@
-// import { unstable_noStore as noStore } from "next/cache";
+import { API_REVALIDATE_SECONDS } from "@/lib/cache";
 
 interface EntityDataParams {
     chain: string;
@@ -18,8 +18,9 @@ interface EntityData {
 }
 
 export async function getEntityData({ chain, timeframe, entity }: EntityDataParams): Promise<EntityData> {
-    // noStore();
-    const response = await fetch(`https://bundlebear-api.onrender.com/entity?chain=${chain}&timeframe=${timeframe}&entity=${entity}`);
+    const response = await fetch(`https://bundlebear-api.onrender.com/entity?chain=${chain}&timeframe=${timeframe}&entity=${entity}`, {
+        next: { revalidate: API_REVALIDATE_SECONDS },
+    });
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
     }
