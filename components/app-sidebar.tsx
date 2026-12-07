@@ -13,6 +13,7 @@ import {
     List,
     SquareActivity,
     Blend,
+    ShieldCheck,
     // Settings2,
     // SquareTerminal,
 } from "lucide-react"
@@ -89,6 +90,18 @@ const data = {
                 {
                     title: "Overview",
                     url: "/eip7702-x-erc4337/all",
+                },
+            ],
+        },
+        {
+            title: "Quantum Safe Wallets",
+            url: "/quantum-safe-overview/all",
+            icon: ShieldCheck,
+            isActive: true,
+            items: [
+                {
+                    title: "Overview",
+                    url: "/quantum-safe-overview/all",
                 },
             ],
         },
