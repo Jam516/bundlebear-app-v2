@@ -11,6 +11,8 @@ interface PieChartData {
 interface SimplePieChartProps {
     data: PieChartData[];
     height?: number;
+    // What the values measure, shown in the tooltip. Defaults to wallet counts.
+    valueType?: "wallets" | "usd";
 }
 
 const formatNumber = (value: number): string => {
@@ -19,14 +21,24 @@ const formatNumber = (value: number): string => {
     return value.toString();
 };
 
-const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ name: string; value: number; payload: PieChartData }> }) => {
+const formatValue = (value: number, valueType: "wallets" | "usd"): string => {
+    if (valueType === "usd") {
+        if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+        if (value >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
+        if (value >= 1e3) return `$${(value / 1e3).toFixed(1)}k`;
+        return `$${value.toFixed(0)}`;
+    }
+    return `${formatNumber(value)} wallets`;
+};
+
+const CustomTooltip = ({ active, payload, valueType = "wallets" }: { active?: boolean; payload?: Array<{ name: string; value: number; payload: PieChartData }>; valueType?: "wallets" | "usd" }) => {
     if (active && payload && payload.length) {
         const data = payload[0];
         return (
             <div className="bg-background border rounded-lg shadow-lg p-3">
                 <p className="font-semibold">{data.name}</p>
                 <p className="text-muted-foreground">
-                    {formatNumber(data.value)} wallets
+                    {formatValue(data.value, valueType)}
                 </p>
             </div>
         );
@@ -68,7 +80,7 @@ const renderCustomizedLabel = ({
     );
 };
 
-export function SimplePieChart({ data, height = 350 }: SimplePieChartProps) {
+export function SimplePieChart({ data, height = 350, valueType = "wallets" }: SimplePieChartProps) {
     return (
         <ResponsiveContainer width="100%" height={height}>
             <PieChart>
@@ -85,7 +97,7 @@ export function SimplePieChart({ data, height = 350 }: SimplePieChartProps) {
                         <Cell key={`cell-${index}`} fill={entry.fill} />
                     ))}
                 </Pie>
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip content={<CustomTooltip valueType={valueType} />} />
                 <Legend />
             </PieChart>
         </ResponsiveContainer>

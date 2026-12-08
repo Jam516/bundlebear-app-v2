@@ -335,3 +335,36 @@ export const transactingcontractcolumns: ColumnDef<TransactingContract>[] = [
         },
     },
 ]
+export type QuantumSafeBucket = {
+    BALANCE_BUCKET: string
+    SAFE_PCT: number
+    EXPOSED_PCT: number
+    SHARE_OF_SAFE_PCT: number
+}
+
+const formatPct = (value: unknown) => {
+    const pct = Number(value ?? 0) * 100;
+    return `${pct.toFixed(pct > 0 && pct < 0.1 ? 3 : 1)}%`;
+};
+
+export const quantumsafebucketcolumns: ColumnDef<QuantumSafeBucket>[] = [
+    {
+        accessorKey: "BALANCE_BUCKET",
+        header: "Balance (USD)",
+    },
+    {
+        accessorKey: "SAFE_PCT",
+        header: "Safe %",
+        cell: ({ row }) => <div>{formatPct(row.getValue("SAFE_PCT"))}</div>,
+    },
+    {
+        accessorKey: "EXPOSED_PCT",
+        header: "Exposed %",
+        cell: ({ row }) => <div>{formatPct(row.getValue("EXPOSED_PCT"))}</div>,
+    },
+    {
+        accessorKey: "SHARE_OF_SAFE_PCT",
+        header: "Share of Safe %",
+        cell: ({ row }) => <div>{formatPct(row.getValue("SHARE_OF_SAFE_PCT"))}</div>,
+    },
+]

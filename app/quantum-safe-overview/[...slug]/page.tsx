@@ -1,0 +1,78 @@
+import { getQuantumSafeData } from "@/app/actions/getQuantumSafeData";
+import { Metadata } from "next";
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { AboutBlockQuantum } from "@/components/about-block-quantum";
+import { SiteFooter } from "@/components/footer";
+import { SimplePieChart } from "@/components/simple-pie-chart";
+import { quantumsafebucketcolumns } from "@/components/columns";
+import { DataTable } from "@/components/data-table";
+
+// Serve cached pages and refresh them in the background (data changes daily).
+export const revalidate = 3600;
+// No paths are built ahead of time; the page is generated on first visit,
+// then cached and refreshed per `revalidate`. The data is cross-chain only for
+// now, so the slug (e.g. /all) is ignored; it keeps the URL shape of the other
+// dashboards so per-chain views can be added later.
+export async function generateStaticParams() {
+  return [];
+}
+
+export const metadata: Metadata = {
+    title: "BundleBear Quantum Safe Wallet Metrics",
+    description: "A dashboard tracking how much EVM wallet balance would be safe if elliptic curve cryptography was broken.",
+};
+
+// Colors per wallet category. Exposed is always red; safe categories get their
+// own color, with a fallback palette for categories added later.
+const CATEGORY_COLORS: Record<string, string> = {
+    exposed: "#EF4444",
+    bunker: "#22C55E",
+};
+const FALLBACK_COLORS = ["#3B82F6", "#A855F7", "#F59E0B", "#14B8A6"];
+
+export default async function QuantumSafeOverviewPage() {
+
+    const data = await getQuantumSafeData();
+
+    const pieData = data.balances_chart.map((entry, index) => ({
+        name: entry.CATEGORY_LABEL,
+        value: Number(entry.USD_BALANCE ?? 0),
+        fill: CATEGORY_COLORS[entry.CATEGORY] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length],
+    }));
+
+    return (
+        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+            <div className="flex items-center justify-between">
+                <h2 className="text-3xl font-bold tracking-tight">Quantum Safe Wallets</h2>
+            </div>
+            <p className="text-muted-foreground text-m">This page tracks how much EVM wallet balance would be safe if elliptic curve cryptography was broken</p>
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Quantum Safe Wallet Balances</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <SimplePieChart data={pieData} valueType="usd" />
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Quantum Safe Wallet Balances Breakdown</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex justify-center">
+                        <DataTable columns={quantumsafebucketcolumns} data={data.balances_breakdown} entity={false} />
+                    </CardContent>
+                </Card>
+            </div>
+            <Separator />
+            <AboutBlockQuantum />
+            <SiteFooter />
+        </div>
+    );
+}
