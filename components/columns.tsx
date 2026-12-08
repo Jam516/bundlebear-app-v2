@@ -372,6 +372,7 @@ export const quantumsafebucketcolumns: ColumnDef<QuantumSafeBucket>[] = [
 export type QuantumSafeTopWallet = {
     WALLET_RANK: number
     ADDRESS: string
+    LABEL: string | null
     USD_BALANCE: number
 }
 
@@ -384,6 +385,11 @@ export const quantumsafetopwalletcolumns: ColumnDef<QuantumSafeTopWallet>[] = [
         accessorKey: "ADDRESS",
         header: "Address",
         cell: ({ row }) => <div className="font-mono break-all">{row.getValue("ADDRESS")}</div>,
+    },
+    {
+        accessorKey: "LABEL",
+        header: "Label",
+        cell: ({ row }) => <div>{row.getValue("LABEL") ?? "-"}</div>,
     },
     {
         accessorKey: "USD_BALANCE",

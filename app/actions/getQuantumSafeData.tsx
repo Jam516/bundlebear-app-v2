@@ -24,6 +24,7 @@ export interface QuantumSafeBucketRow {
 export interface QuantumSafeTopWalletRow {
     WALLET_RANK: number;
     ADDRESS: string;
+    LABEL: string | null;
     USD_BALANCE: number;
     CATEGORY: string;
     CATEGORY_LABEL: string;
