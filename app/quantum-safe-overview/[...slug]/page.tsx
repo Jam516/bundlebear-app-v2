@@ -12,13 +12,16 @@ import { SiteFooter } from "@/components/footer";
 import { SimplePieChart } from "@/components/simple-pie-chart";
 import { quantumsafebucketcolumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
+import { QUANTUM_CHAINS } from "@/lib/quantum-chains";
+import { notFound } from "next/navigation";
+
+type tParams = Promise<{ slug: string[] }>;
 
 // Serve cached pages and refresh them in the background (data changes daily).
 export const revalidate = 3600;
 // No paths are built ahead of time; the page is generated on first visit,
-// then cached and refreshed per `revalidate`. The data is cross-chain only for
-// now, so the slug (e.g. /all) is ignored; it keeps the URL shape of the other
-// dashboards so per-chain views can be added later.
+// then cached and refreshed per `revalidate`. The slug is the chain (e.g. /all,
+// /ethereum), picked with the chain tabs in the layout.
 export async function generateStaticParams() {
   return [];
 }
@@ -36,9 +39,16 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 const FALLBACK_COLORS = ["#3B82F6", "#A855F7", "#F59E0B", "#14B8A6"];
 
-export default async function QuantumSafeOverviewPage() {
+export default async function QuantumSafeOverviewPage({ params }: { params: tParams }) {
 
-    const data = await getQuantumSafeData();
+    const parameters = await params;
+    const [chain = 'all'] = Array.isArray(parameters.slug) ? parameters.slug : [];
+    const chainInfo = QUANTUM_CHAINS.find((c) => c.value === chain);
+    if (!chainInfo) {
+        notFound();
+    }
+
+    const data = await getQuantumSafeData({ chain });
 
     const pieData = data.balances_chart.map((entry, index) => ({
         name: entry.CATEGORY_LABEL,
@@ -51,7 +61,11 @@ export default async function QuantumSafeOverviewPage() {
             <div className="flex items-center justify-between">
                 <h2 className="text-3xl font-bold tracking-tight">Quantum Safe Wallets</h2>
             </div>
-            <p className="text-muted-foreground text-m">This page tracks how much EVM wallet balance would be safe if elliptic curve cryptography was broken</p>
+            <p className="text-muted-foreground text-m">
+                {chain === 'all'
+                    ? "This page tracks how much EVM wallet balance would be safe if elliptic curve cryptography was broken"
+                    : `This page tracks how much wallet balance on ${chainInfo.label} would be safe if elliptic curve cryptography was broken. A wallet counts as a Bunker only if it has never revealed its public key on any chain we cover.`}
+            </p>
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                 <Card>
                     <CardHeader>
