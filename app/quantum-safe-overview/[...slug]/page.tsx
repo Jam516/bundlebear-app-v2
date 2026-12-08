@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { AboutBlockQuantum } from "@/components/about-block-quantum";
 import { SiteFooter } from "@/components/footer";
 import { SimplePieChart } from "@/components/simple-pie-chart";
-import { quantumsafebucketcolumns } from "@/components/columns";
+import { quantumsafebucketcolumns, quantumsafetopwalletcolumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
 import { QUANTUM_CHAINS } from "@/lib/quantum-chains";
 import { notFound } from "next/navigation";
@@ -84,6 +84,19 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
                     </CardContent>
                 </Card>
             </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Top 10 Quantum Safe Wallets</CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                        {chain === 'all'
+                            ? "Bunker wallets with the largest balance, summed across the chains we cover"
+                            : `Bunker wallets with the largest balance on ${chainInfo.label}`}
+                    </p>
+                </CardHeader>
+                <CardContent>
+                    <DataTable columns={quantumsafetopwalletcolumns} data={data.top_wallets ?? []} entity={false} />
+                </CardContent>
+            </Card>
             <Separator />
             <AboutBlockQuantum />
             <SiteFooter />

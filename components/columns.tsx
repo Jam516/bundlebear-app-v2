@@ -368,3 +368,34 @@ export const quantumsafebucketcolumns: ColumnDef<QuantumSafeBucket>[] = [
         cell: ({ row }) => <div>{formatPct(row.getValue("SHARE_OF_SAFE_PCT"))}</div>,
     },
 ]
+
+export type QuantumSafeTopWallet = {
+    WALLET_RANK: number
+    ADDRESS: string
+    USD_BALANCE: number
+}
+
+export const quantumsafetopwalletcolumns: ColumnDef<QuantumSafeTopWallet>[] = [
+    {
+        accessorKey: "WALLET_RANK",
+        header: "#",
+    },
+    {
+        accessorKey: "ADDRESS",
+        header: "Address",
+        cell: ({ row }) => <div className="font-mono break-all">{row.getValue("ADDRESS")}</div>,
+    },
+    {
+        accessorKey: "USD_BALANCE",
+        header: "Balance (USD)",
+        cell: ({ row }) => {
+            const formatted = new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: "USD",
+                maximumFractionDigits: 0,
+            }).format(Number(row.getValue("USD_BALANCE") ?? 0))
+
+            return <div>{formatted}</div>
+        },
+    },
+]
