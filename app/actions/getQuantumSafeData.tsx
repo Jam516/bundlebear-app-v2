@@ -26,8 +26,8 @@ interface QuantumSafeData {
     balances_breakdown: QuantumSafeBucketRow[];
 }
 
-export async function getQuantumSafeData(): Promise<QuantumSafeData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/quantum-safe-overview`, {
+export async function getQuantumSafeData({ chain = 'all' }: { chain?: string } = {}): Promise<QuantumSafeData> {
+    const response = await fetch(`https://bundlebear-api.onrender.com/quantum-safe-overview?chain=${encodeURIComponent(chain)}`, {
         next: { revalidate: API_REVALIDATE_SECONDS },
     });
     if (!response.ok) {

@@ -10,7 +10,7 @@ export function AboutBlockQuantum() {
             </div>
             <div className="flex flex-col items-left">
                 <h2 className="font-bold ">Methodology</h2>
-                <p>* Balances are the latest USD balances of each wallet summed across the chains above.</p>
+                <p>* Balances are the latest USD balances of each wallet. The Cross-chain view sums them across the chains above and buckets wallets by that total; a single-chain view only counts, and buckets by, the balance held on that chain.</p>
                 <p>* Only tokens with reliable, realizable prices are counted. Tokens with poor price data are excluded.</p>
                 <p>* Smart contracts and burn addresses are excluded because they are not controlled by a private key.</p>
                 <p>* A wallet may still have exposed its public key offchain (e.g. by signing messages) or on chains we don&apos;t cover, so Bunker balances are an upper bound.</p>

@@ -5,6 +5,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ChainTabs4337 } from "@/components/erc4337-chain-tabs";
 import { ChainTabs7702 } from "@/components/erc7702-chain-tabs";
+import { ChainTabsQuantum } from "@/components/quantum-chain-tabs";
 import { Analytics } from "@vercel/analytics/react"
 
 const interSans = Inter({
@@ -73,6 +74,7 @@ export default function RootLayout({
             <div className="hidden md:flex flex-1 space-x-4 pl-8 ">
               <ChainTabs4337 />
               <ChainTabs7702 />
+              <ChainTabsQuantum />
             </div>
             <div className="relative min-h-screen">
               {children}
