@@ -21,9 +21,20 @@ export interface QuantumSafeBucketRow {
     SHARE_OF_SAFE_PCT: number;
 }
 
+export interface QuantumSafeTopWalletRow {
+    WALLET_RANK: number;
+    ADDRESS: string;
+    LABEL: string | null;
+    USD_BALANCE: number;
+    CATEGORY: string;
+    CATEGORY_LABEL: string;
+}
+
 interface QuantumSafeData {
     balances_chart: QuantumSafeCategory[];
     balances_breakdown: QuantumSafeBucketRow[];
+    // Missing until the API that serves it is deployed.
+    top_wallets?: QuantumSafeTopWalletRow[];
 }
 
 export async function getQuantumSafeData({ chain = 'all' }: { chain?: string } = {}): Promise<QuantumSafeData> {
