@@ -4,9 +4,9 @@
 // adds the hover layer.
 
 import { ChartPlot } from "./chart-plot";
-import { formatDateLabel, formatValueShort, type ValueFormat } from "@/lib/charts/format";
-import { labelFor, resolveColors, ACCENT } from "@/lib/charts/palette";
-import type { Series } from "@/lib/charts/series";
+import { formatPeriodSpan, formatValueShort, parseDay, type ValueFormat } from "@/lib/charts/format";
+import { labelFor, resolveColors, isGreyKey, ACCENT } from "@/lib/charts/palette";
+import { periodEnd, type Series } from "@/lib/charts/series";
 
 export type Mark = "bar" | "line" | "area";
 export type Stack = "none" | "stack" | "share";
@@ -25,6 +25,9 @@ export type TimeSeriesChartProps = {
     segmentNoun?: string;
     /** Show the latest full period and its change above the chart. */
     headline?: boolean;
+    /** Segments add up (UserOps, txns, USD). Distinct counts (accounts, users)
+     *  don't, so a stacked chart of them gets no headline or tooltip Total. */
+    additive?: boolean;
     /** Plot heights are fixed per breakpoint so loading never shifts. */
     size?: "md" | "lg";
 };
@@ -39,6 +42,7 @@ export function TimeSeriesChart({
     subtitle,
     segmentNoun,
     headline,
+    additive = true,
     size = "md",
 }: TimeSeriesChartProps) {
     const { dates, keys, values, period, partial } = series;
@@ -48,9 +52,18 @@ export function TimeSeriesChart({
     const labels = keys.map(k => (k === "__value" ? "Value" : labelFor(k)));
     const share = stack === "share";
     const stacked = stack !== "none" && multi;
-    // Dense series read as areas: sub-pixel bars are noise.
-    const effMark: Mark = mark === "bar" && n > 180 ? "area" : mark;
-    const sub = subtitle ?? autoSubtitle({ share, format, segmentNoun, multi });
+    const signed = values.some(col => col.some(v => (v ?? 0) < 0));
+    // A single-series rate is a line; dense share charts read as 100% areas;
+    // dense volumes read as areas (sub-pixel bars are noise) unless they have
+    // negative values, which an area can't show.
+    const rate = format === "percent" && !multi && !share;
+    const effMark: Mark =
+        rate && n > 52 ? "line"
+            : mark === "bar" && share && n > 60 ? "area"
+                : mark === "bar" && n > 180 && !signed ? "area"
+                    : mark;
+    const net = stacked && !share && signed && additive;
+    const sub = subtitle ?? autoSubtitle({ share, format, segmentNoun, multi, net });
 
     if (n === 0) {
         return (
@@ -63,24 +76,26 @@ export function TimeSeriesChart({
 
     // Headline: the latest full period and its change on the one before.
     let head: { value: string; change: string | null; when: string } | null = null;
-    if (headline ?? (!share && format !== "percent" && (stacked || !multi))) {
+    if (headline ?? (!share && format !== "percent" && (!multi || (stacked && additive)))) {
         const i = partial ? n - 2 : n - 1;
         if (i >= 0) {
             const tot = (j: number) => values.reduce<number>((a, col) => a + (col[j] ?? 0), 0);
             const v = tot(i);
-            const prev = i > 0 ? tot(i - 1) : null;
+            // Compare with the period just before only; a gap in the data is not a change.
+            const adjacent = i > 0 && periodEnd(dates[i - 1], period) === parseDay(dates[i]).getTime();
+            const prev = adjacent ? tot(i - 1) : null;
             // A % change only means something when both periods are positive.
             const ch = prev !== null && prev > 0 && v > 0 ? ((v - prev) / prev) * 100 : null;
             head = {
                 value: formatValueShort(v, format),
-                change: ch === null ? null : `${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(1)}%`,
-                when: period === "week" ? formatDateLabel(dates[i], period).replace("Week of", "week of") : formatDateLabel(dates[i], period),
+                change: ch === null ? null : `${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(1)}% vs previous ${period}`,
+                when: `${net ? "Net, " : ""}${formatPeriodSpan(dates[i], period)}`,
             };
         }
     }
 
     const aria = head
-        ? `${sub}. Latest full ${period}: ${head.value}${head.change ? `, ${head.change} on the ${period} before` : ""}.`
+        ? `${sub}. Latest full ${period} (${head.when}): ${head.value}${head.change ? `, ${head.change}` : ""}.`
         : `${sub}.`;
     const lineSwatch = effMark === "line" || (!stacked && effMark === "area");
 
@@ -96,12 +111,16 @@ export function TimeSeriesChart({
             )}
             {multi && (
                 <ul className="bb-legend" aria-label="Series">
-                    {keys.map((k, j) => (
-                        <li key={k}>
-                            <i style={{ background: cmap[k] }} className={lineSwatch ? "bb-sw-line" : undefined} />
+                    {/* Stacks list their colours top to bottom, like the stack; greys last. */}
+                    {legendOrder(keys, stacked).map(j => (
+                        <li key={keys[j]}>
+                            <i style={{ background: cmap[keys[j]] }} className={lineSwatch ? "bb-sw-line" : undefined} />
                             {labels[j]}
                         </li>
                     ))}
+                    {net && effMark === "bar" && (
+                        <li key="__net"><i className="bb-sw-line bb-sw-net" />Net</li>
+                    )}
                 </ul>
             )}
             <ChartPlot
@@ -114,6 +133,8 @@ export function TimeSeriesChart({
                 mark={effMark}
                 stacked={stacked}
                 share={share}
+                net={net && effMark === "bar"}
+                showTotal={stacked && !share && additive}
                 format={format}
                 domain={domain}
                 size={size}
@@ -124,11 +145,18 @@ export function TimeSeriesChart({
     );
 }
 
-function autoSubtitle({ share, format, segmentNoun, multi }: { share: boolean; format: ValueFormat; segmentNoun?: string; multi: boolean }) {
+function autoSubtitle({ share, format, segmentNoun, multi, net }: { share: boolean; format: ValueFormat; segmentNoun?: string; multi: boolean; net: boolean }) {
     const by = multi && segmentNoun ? `by ${segmentNoun}` : "";
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
     if (share) return `Share of total${by ? `, ${by}` : ""}`;
-    if (format === "usd") return `USD${by ? `, ${by}` : ""}`;
+    if (format === "usd") return `${net ? "Net USD (bars below zero are losses)" : "USD"}${by ? `, ${by}` : ""}`;
     if (format === "percent") return `Percent${by ? `, ${by}` : ""}`;
     return by ? cap(by) : "Count";
+}
+
+function legendOrder(keys: string[], stacked: boolean): number[] {
+    const idx = keys.map((_, j) => j);
+    if (!stacked) return idx;
+    const grey = idx.filter(j => isGreyKey(keys[j]));
+    return [...idx.filter(j => !isGreyKey(keys[j])).reverse(), ...grey];
 }

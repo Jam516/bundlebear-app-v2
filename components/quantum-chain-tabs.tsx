@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { QUANTUM_CHAINS } from "@/lib/quantum-chains";
@@ -8,12 +8,15 @@ import { QUANTUM_CHAINS } from "@/lib/quantum-chains";
 
 export function ChainTabsQuantum() {
     const router = useRouter();
+    // Show that a switch is under way: the next page can take a few seconds.
+    const [isPending, startTransition] = useTransition();
     const pathname = usePathname();
     const [activeTab, setActiveTab] = useState("all");
 
     const handleTabChange = (newValue: string) => {
+        setActiveTab(newValue);
         const segments = pathname.split("/");
-        return router.push(`/${segments[1]}/${newValue}`);
+        return startTransition(() => router.push(`/${segments[1]}/${newValue}`));
     };
 
     useEffect(() => {
@@ -30,7 +33,7 @@ export function ChainTabsQuantum() {
     }
 
     return (
-        <Tabs defaultValue="all" className="space-y-4 pt-6" onValueChange={handleTabChange} value={activeTab}>
+        <Tabs data-pending={isPending ? "" : undefined} aria-busy={isPending} defaultValue="all" className="space-y-4 pt-6" onValueChange={handleTabChange} value={activeTab}>
             <TabsList>
                 {QUANTUM_CHAINS.map((chain) => (
                     <TabsTrigger key={chain.value} value={chain.value}>{chain.label}</TabsTrigger>

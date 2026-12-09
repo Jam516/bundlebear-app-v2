@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import { ChartHover } from "./chart-hover";
 import { formatValueShort, monthTick, parseDay, type Period, type ValueFormat } from "@/lib/charts/format";
-import { niceTicks } from "@/lib/charts/series";
+import { niceTicks } from "@/lib/charts/ticks";
 
 export type PlotProps = {
     dates: string[];
@@ -20,6 +20,9 @@ export type PlotProps = {
     mark: "bar" | "line" | "area";
     stacked: boolean;
     share: boolean;
+    /** Signed stack: draw an ink tick at each period's net. */
+    net?: boolean;
+    showTotal?: boolean;
     format: ValueFormat;
     domain?: [number, number];
     size: "md" | "lg";
@@ -28,9 +31,11 @@ export type PlotProps = {
 
 const H = 1000; // SVG units, stretched to the plot box (preserveAspectRatio="none")
 const r = (v: number) => Math.round(v * 10) / 10;
+/** " 12" or "-12": a minus sign is its own separator in SVG path data. */
+const xy = (v: number) => (v < 0 ? `${v}` : ` ${v}`);
 
 export function ChartPlot(p: PlotProps) {
-    const { dates, period, partial, labels, colors, values, mark, stacked, share, format, domain, size, folded } = p;
+    const { dates, period, partial, labels, colors, values, mark, stacked, share, net, showTotal, format, domain, size, folded } = p;
     const n = dates.length;
 
     const g = useMemo(() => {
@@ -54,11 +59,12 @@ export function ChartPlot(p: PlotProps) {
         const paths: string[] = [];
 
         if (mark === "bar") {
-            // Each bar is a vertical stroke: "M x y0 V y1". The stroke width is in
-            // x units, so it scales with the plot width like a rect would.
+            // Each bar is a vertical stroke: "m dx dy v h", relative to the end of
+            // the previous bar (about half the bytes of absolute "M x y V y").
+            // The stroke width is in x units, so it scales with the plot width.
             const pos = new Array(n).fill(0), neg = new Array(n).fill(0);
             values.forEach((col, k) => {
-                let d = "";
+                let d = "", px = -1, py = 0;
                 for (let i = 0; i < last; i++) {
                     const v = share ? shareOf(k, i) : col[i] ?? 0;
                     if (!v) continue;
@@ -68,7 +74,8 @@ export function ChartPlot(p: PlotProps) {
                     else { a = 0; b = v; }
                     const ya = Y(a), yb = Y(b);
                     if (ya === yb) continue;
-                    d += `M${i + 0.5} ${ya}V${yb}`;
+                    d += px < 0 ? `M${i + 0.5}${xy(ya)}v${yb - ya}` : `m${i - px}${xy(ya - py)}v${yb - ya}`;
+                    px = i; py = yb;
                 }
                 paths.push(d);
             });
@@ -89,25 +96,45 @@ export function ChartPlot(p: PlotProps) {
             const yb = Y(Math.max(y0, 0));
             values.forEach((_, k) => {
                 if (!idx.length) { paths.push(""); return; }
-                const pts = idx.map((i, j) => `${i + 0.5} ${Y(cum[k][j])}`);
-                paths.push(`M${idx[0] + 0.5} ${yb}L${pts.join("L")}L${idx[idx.length - 1] + 0.5} ${yb}Z`);
+                // Relative "l dx dy" steps: dx is almost always 1.
+                let d = `M${idx[0] + 0.5}${xy(yb)}`, px = idx[0], py = yb;
+                idx.forEach((i, j) => { const y = Y(cum[k][j]); d += `l${i - px}${xy(y - py)}`; px = i; py = y; });
+                paths.push(`${d}V${yb}z`);
             });
         } else {
             const idx = sampleIdx(last, totals);
             values.forEach(col => {
-                let d = "", pen = false;
+                let d = "", pen = false, px = -1, py = 0;
                 for (const i of idx) {
                     const v = col[i];
                     if (v === null) { pen = false; continue; }
-                    d += `${pen ? "L" : "M"}${i + 0.5} ${Y(v)}`;
-                    pen = true;
+                    const y = Y(v);
+                    d += px < 0 ? `M${i + 0.5}${xy(y)}` : `${pen ? "l" : "m"}${i - px}${xy(y - py)}`;
+                    pen = true; px = i; py = y;
                 }
                 paths.push(d);
             });
         }
-        const hatchTop = partial && !share ? 100 - ((Math.max(totals[n - 1], 0) - y0) / (y1 - y0)) * 100 : 0;
-        return { ticks, y0, y1, paths, hatchTop };
-    }, [dates, values, n, share, stacked, domain, partial, mark]);
+        let netPath = "";
+        if (net && mark === "bar") {
+            for (let i = 0; i < last; i++) {
+                const s = values.reduce((a, c) => a + (c[i] ?? 0), 0);
+                netPath += `M${i + 0.1} ${Y(s)}H${i + 0.9}`;
+            }
+        }
+        // The hatch covers only what the partial period would draw: from its
+        // negative extent (or zero) up to its positive extent.
+        let top = 0, bottom = 0;
+        if (partial && !share) {
+            const col = values.map(c => c[n - 1] ?? 0);
+            const hiV = stacked ? col.reduce((a, v) => a + Math.max(0, v), 0) : Math.max(0, ...col);
+            const loV = stacked ? col.reduce((a, v) => a + Math.min(0, v), 0) : Math.min(0, ...col);
+            const pctY = (v: number) => ((y1 - v) / (y1 - y0)) * 100;
+            top = pctY(Math.min(y1, hiV));
+            bottom = 100 - pctY(Math.max(y0, loV));
+        }
+        return { ticks, y0, y1, paths, netPath, hatchTop: top, hatchBottom: bottom };
+    }, [dates, values, n, share, stacked, domain, partial, mark, net]);
 
     const xt = useMemo(() => xTicks(dates, period), [dates, period]);
     const gap = n <= 40 ? 0.24 : n <= 90 ? 0.18 : 0.12;
@@ -135,13 +162,16 @@ export function ChartPlot(p: PlotProps) {
                             <path key={k} d={d} fill="none" stroke={colors[k]} strokeWidth={lineW} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                         )
                     )}
+                    {g.netPath && (
+                        <path d={g.netPath} fill="none" stroke="var(--bb-ink)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+                    )}
                 </svg>
                 {partial && (
                     <>
                         <span
                             className="bb-partial"
                             aria-hidden="true"
-                            style={{ left: `${((n - 1) / n) * 100}%`, width: `${100 / n}%`, top: `${Math.max(0, Math.min(100, g.hatchTop))}%` }}
+                            style={{ left: `${((n - 1) / n) * 100}%`, width: `${100 / n}%`, top: `${Math.max(0, Math.min(100, g.hatchTop))}%`, bottom: `${Math.max(0, Math.min(100, g.hatchBottom))}%` }}
                         />
                         <span className="bb-partial-note">{period === "day" ? "Today so far" : period === "week" ? "Partial week" : "Partial month"}</span>
                     </>
@@ -154,7 +184,7 @@ export function ChartPlot(p: PlotProps) {
                     values={values}
                     format={format}
                     share={share}
-                    showTotal={stacked && !share}
+                    showTotal={showTotal ?? (stacked && !share)}
                     partial={partial}
                     folded={folded}
                 />

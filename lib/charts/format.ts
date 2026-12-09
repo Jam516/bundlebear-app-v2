@@ -9,30 +9,35 @@ function trim(n: number, digits: number) {
     return n.toFixed(digits).replace(/\.0+$/, "").replace(/(\.\d*[1-9])0+$/, "$1");
 }
 
-/** 1.2M, 45k, 980, 3.4B. Keeps one decimal below 10 of a unit, none above. */
+/** 1.43M, 25.4M, 245M, 980, 3.4B: three significant figures, trailing zeros trimmed. */
 export function formatShort(value: number): string {
     if (!Number.isFinite(value)) return "–";
-    const a = Math.abs(value);
     const sign = value < 0 ? "−" : "";
-    let s: string;
-    if (a >= 1e12) s = trim(a / 1e12, a / 1e12 < 10 ? 1 : 0) + "T";
-    else if (a >= 1e9) s = trim(a / 1e9, a / 1e9 < 10 ? 1 : 0) + "B";
-    else if (a >= 1e6) s = trim(a / 1e6, a / 1e6 < 10 ? 1 : 0) + "M";
-    else if (a >= 1e3) s = trim(a / 1e3, a / 1e3 < 10 ? 1 : 0) + "k";
-    else if (a >= 10 || a === 0) s = String(Math.round(a));
-    else s = trim(a, 1);
-    return sign + s;
+    let a = Math.abs(value);
+    const units: [number, string][] = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]];
+    let unit = "";
+    for (const [u, sfx] of units) {
+        // Promote at 999.5 of the smaller unit, so 999,600 reads "1M", not "1000k".
+        if (a >= u * 0.9995) { a = a / u; unit = sfx; break; }
+    }
+    if (!unit) return sign + (a >= 100 || a === 0 ? String(Math.round(a)) : trim(a, a >= 10 ? 1 : 2));
+    return sign + trim(a, a >= 99.95 ? 0 : a >= 9.995 ? 1 : 2) + unit;
 }
 
 export function formatFull(value: number, decimals = 0): string {
     if (!Number.isFinite(value)) return "–";
-    const s = Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-    return (value < 0 ? "−" : "") + s;
+    // String maths instead of toLocaleString: no Intl formatter per call (tap latency).
+    const [int, frac] = Math.abs(value).toFixed(decimals).split(".");
+    const s = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (frac ? `.${frac}` : "");
+    return (value < 0 && Number(s.replace(/,/g, "")) !== 0 ? "−" : "") + s;
 }
 
 /** Axis / headline style value in the given format. */
 export function formatValueShort(value: number, format: ValueFormat): string {
-    if (format === "percent") return `${trim(value, Math.abs(value) < 10 ? 1 : 0)}%`;
+    if (format === "percent") {
+        const a = Math.abs(value);
+        return `${trim(value, a === 0 || a >= 10 ? 0 : a >= 1 ? 1 : a >= 0.1 ? 2 : 3)}%`;
+    }
     const s = formatShort(value);
     if (format === "usd") return s.startsWith("−") ? `−$${s.slice(1)}` : `$${s}`;
     return s;
@@ -65,6 +70,17 @@ export function formatDateLabel(key: string, period: Period): string {
     if (period === "month") return `${m} ${d.getUTCFullYear()}`;
     if (period === "week") return `Week of ${d.getUTCDate()} ${m} ${d.getUTCFullYear()}`;
     return `${d.getUTCDate()} ${m} ${d.getUTCFullYear()}`;
+}
+
+/** The span a period covers: "30 Nov – 6 Dec 2026", "Nov 2026", "8 Dec 2026". */
+export function formatPeriodSpan(key: string, period: Period): string {
+    if (period !== "week") return formatDateLabel(key, period);
+    const a = parseDay(key), b = new Date(a.getTime() + 6 * 864e5);
+    const sameYear = a.getUTCFullYear() === b.getUTCFullYear();
+    const left = a.getUTCMonth() === b.getUTCMonth() && sameYear
+        ? `${a.getUTCDate()}`
+        : `${a.getUTCDate()} ${MONTHS[a.getUTCMonth()]}${sameYear ? "" : ` ${a.getUTCFullYear()}`}`;
+    return `${left} – ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
 }
 
 export function monthTick(key: string, withYear: boolean): string {

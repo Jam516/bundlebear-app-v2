@@ -10,7 +10,7 @@ import { formatShort, formatFull } from "@/lib/charts/format"
 // sign in plain ink (colour is not used for direction).
 // ---------------------------------------------------------------------------
 
-type NumKind = "number" | "usd" | "pct100"
+type NumKind = "number" | "usd" | "usd2" | "pct100"
 
 export type ColumnMeta = { numeric?: boolean; bar?: boolean }
 
@@ -33,9 +33,9 @@ export function SortHeader<T>({ column, label }: { column: Column<T, unknown>; l
 function fmt(v: number, kind: NumKind, short: boolean) {
     if (!Number.isFinite(v)) return "–"
     if (kind === "pct100") return `${(v * 100).toFixed(v * 100 > 0 && v * 100 < 0.1 ? 3 : 1)}%`
-    const body = short ? formatShort(Math.abs(v)) : formatFull(Math.abs(v))
-    const sign = v < 0 ? "−" : ""
-    return kind === "usd" ? `${sign}$${body}` : `${sign}${body}`
+    const body = short ? formatShort(Math.abs(v)) : formatFull(Math.abs(v), kind === "usd2" ? 2 : 0)
+    const sign = v < 0 && /[1-9]/.test(body) ? "−" : ""
+    return kind === "usd" || kind === "usd2" ? `${sign}$${body}` : `${sign}${body}`
 }
 
 export function NumberCell<T>({ ctx, kind = "number" }: { ctx: CellContext<T, unknown>; kind?: NumKind }) {
@@ -90,7 +90,7 @@ export const bundlercolumns: ColumnDef<Bundler>[] = [
     text("BUNDLER_NAME", "Bundler"),
     num("NUM_USEROPS", "UserOps bundled", "number", { bar: true }),
     num("NUM_TXNS", "Bundle txns"),
-    num("REVENUE", "On-chain revenue", "usd"),
+    num("REVENUE", "On-chain revenue", "usd2"),
 ]
 
 export type Paymaster = {
@@ -102,7 +102,7 @@ export type Paymaster = {
 export const paymastercolumns: ColumnDef<Paymaster>[] = [
     text("PAYMASTER_NAME", "Paymaster"),
     num("NUM_USEROPS", "UserOps served", "number", { bar: true }),
-    num("GAS_SPENT", "Gas spend", "usd"),
+    num("GAS_SPENT", "Gas spend", "usd2"),
 ]
 
 export type Deployer = {
@@ -134,7 +134,7 @@ export type PaymasterMin = {
 
 export const paymastermincolumns: ColumnDef<PaymasterMin>[] = [
     text("PAYMASTER_NAME", "Paymaster"),
-    num("GAS_SPENT", "Gas spend", "usd", { bar: true }),
+    num("GAS_SPENT", "Gas spend", "usd2", { bar: true }),
 ]
 
 export type AuthContracts = {
@@ -175,7 +175,11 @@ export type QuantumSafeBucket = {
 }
 
 export const quantumsafebucketcolumns: ColumnDef<QuantumSafeBucket>[] = [
-    text("BALANCE_BUCKET", "Balance (USD)"),
+    {
+        accessorKey: "BALANCE_BUCKET",
+        header: "Balance (USD)",
+        cell: ({ row }) => bucketLabel(String(row.getValue("BALANCE_BUCKET") ?? "")),
+    },
     num("SAFE_PCT", "Safe", "pct100", { sortable: false }),
     num("EXPOSED_PCT", "Exposed", "pct100", { sortable: false }),
     num("SHARE_OF_SAFE_PCT", "Share of safe", "pct100", { sortable: false }),
@@ -214,3 +218,15 @@ export const quantumsafetopwalletcolumns: ColumnDef<QuantumSafeTopWallet>[] = [
     },
     num("USD_BALANCE", "Balance", "usd", { bar: true, sortable: false }),
 ]
+
+/** API bucket strings ("10000-100000", ">=1000000") as "$10k–$100k", "$1M+". */
+export function bucketLabel(b: string): string {
+    const usd = (x: string) => `$${formatShort(Number(x))}`
+    let m = b.match(/^>=?\s*([\d.]+)$/)
+    if (m) return `${usd(m[1])}+`
+    m = b.match(/^<=?\s*([\d.]+)$/)
+    if (m) return `Under ${usd(m[1])}`
+    m = b.match(/^([\d.]+)\s*-\s*([\d.]+)$/)
+    if (m) return `${usd(m[1])}–${usd(m[2])}`
+    return b
+}

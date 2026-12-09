@@ -1,4 +1,5 @@
 import { getDeployerData } from "@/app/actions/getDeployerData";
+import { labelFor } from "@/lib/charts/palette";
 import { Metadata } from "next";
 import { TimeSelect } from "@/components/time-select";
 import {
@@ -42,7 +43,7 @@ export default async function FactoryPage({ params }: { params: tParams }) {
             timeframe === 'month' ? 'Monthly' :
                 'Weekly';
 
-    const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+    const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
     return (
         <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
@@ -50,7 +51,7 @@ export default async function FactoryPage({ params }: { params: tParams }) {
                 <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Account Factories</h2>
             </div>
             <div className="bb-table-card">
-                <DataTable columns={deployercolumns} data={data.leaderboard} entity={false} />
+                <DataTable columns={deployercolumns} data={data.leaderboard} entity={false} caption={`${chain === 'all' ? 'All chains' : labelFor(chain)}. Totals do not change with the period switch.`} />
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">

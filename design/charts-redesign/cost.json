@@ -1,11 +1,77 @@
 {
   "started": "2026-12-09",
   "ambition": [
-    {"command": "aim", "lever": "depth", "change": "Server-rendered SVG charts with a small hover island instead of restyled client-only Recharts", "date": "2026-12-09"},
-    {"command": "aim", "lever": "depth", "change": "Pivot API rows to columnar arrays server-side and dedupe shared arrays (daily overview 3.8 MB HTML target <= 600 KB)", "date": "2026-12-09"},
-    {"command": "aim", "lever": "depth", "change": "Stacked areas for daily series; hatch and label the partial current period", "date": "2026-12-09"},
-    {"command": "aim", "lever": "depth", "change": "CVD-validated 8-slot palette with fixed entity colours; top 7 + Other", "date": "2026-12-09"},
-    {"command": "aim", "lever": "altitude", "change": "Self-explaining cards: subtitle with measure/unit/period, latest value + change, bundlebear.com credit for reused screenshots", "date": "2026-12-09"},
-    {"command": "aim", "lever": "depth", "change": "Measured targets (bytes, CLS 0, Lighthouse mobile >= 90, no h-scroll 320-1920 px) and an independent data-equality check", "date": "2026-12-09"}
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Server-rendered SVG charts with a small hover island instead of restyled client-only Recharts",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Pivot API rows to columnar arrays server-side and dedupe shared arrays (daily overview 3.8 MB HTML target <= 600 KB)",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Stacked areas for daily series; hatch and label the partial current period",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "CVD-validated 8-slot palette with fixed entity colours; top 7 + Other",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Self-explaining cards: subtitle with measure/unit/period, latest value + change, bundlebear.com credit for reused screenshots",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Measured targets (bytes, CLS 0, Lighthouse mobile >= 90, no h-scroll 320-1920 px) and an independent data-equality check",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Honest totals: unlisted segments fold into Other, 'No paymaster' excluded by name and said so, headline and Total only for additive measures, no headlines on research posts, empty whitelist shows no data (journalist, forensic)",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Signed revenue charts keep bars, hatch covers only the drawn extent, net tick and 'Net' legend, net revenue subtitle (forensic, designer, journalist)",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Self-explaining labels: 'vs previous week', date spans, 3 significant figures, All-chain scope, BNB Chain, percent subtitles, leaderboard captions verified against the live API, Unknown unranked, cents kept, 1M not 1000k, percent tick precision (journalist, designer, forensic)",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Legend wraps in stack order, Other last in the tooltip, tooltip capped on mobile, Unichain colour plus dev warning, table scroll shadow (designer)",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Relative SVG paths, request-scoped array interning, tooltip formatting without Intl, compositor-only hover, pending state on period and chain switches, unused loading skeletons removed (performance)",
+      "date": "2026-12-09"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Chart form: dense share charts as 100% areas, single-series rates as lines, live smart accounts as a stacked area, daily series on weekly pages labelled (designer)",
+      "date": "2026-12-09"
+    }
   ]
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 type TimeOption = "day" | "week" | "month";
@@ -14,6 +14,11 @@ const OPTIONS: { value: TimeOption; label: string }[] = [
     { value: "week", label: "Weekly" },
     { value: "month", label: "Monthly" },
 ];
+
+function Pending() {
+    const { pending } = useLinkStatus();
+    return pending ? <span className="bb-seg-pending" aria-hidden="true" /> : null;
+}
 
 /** Segmented control: plain links that work without JS (no prefetch: the daily view is heavy). */
 export function TimeSelect({ defaultTime = "week" }: TimeSelectProps) {
@@ -33,6 +38,7 @@ export function TimeSelect({ defaultTime = "week" }: TimeSelectProps) {
                     prefetch={false}
                 >
                     {o.label}
+                    <Pending />
                 </Link>
             ))}
         </nav>

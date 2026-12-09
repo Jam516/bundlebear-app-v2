@@ -1,6 +1,6 @@
 import { TimeSeriesChart } from "@/components/charts/time-series-chart";
 import { pivot } from "@/lib/charts/series";
-import { configColors, configKeys, nounFor, type AnyRows } from "@/components/charts/legacy";
+import { configColors, configKeys, nounFor, type AnyRows, isAdditive } from "@/components/charts/legacy";
 import type { LineConfig } from "@/components/line-config";
 
 interface LineChartProps {
@@ -11,10 +11,11 @@ interface LineChartProps {
     usd?: boolean;
     lineConfig: LineConfig[];
     subtitle?: string;
+    headline?: boolean;
 }
 
-export function UnifiedLineChart({ data, xaxis, yaxis, segment, usd = false, lineConfig, subtitle }: LineChartProps) {
-    const series = pivot(data, { x: xaxis, y: yaxis, segment, keys: configKeys(lineConfig), fill: null });
+export function UnifiedLineChart({ data, xaxis, yaxis, segment, usd = false, lineConfig, subtitle, headline }: LineChartProps) {
+    const series = pivot(data, { x: xaxis, y: yaxis, segment, keys: configKeys(lineConfig), unlisted: "drop", fill: null });
     return (
         <TimeSeriesChart
             series={series}
@@ -23,7 +24,7 @@ export function UnifiedLineChart({ data, xaxis, yaxis, segment, usd = false, lin
             format={usd ? "usd" : "number"}
             colors={configColors(lineConfig)}
             segmentNoun={nounFor(segment)}
-            subtitle={subtitle}
+            subtitle={subtitle} headline={headline} additive={isAdditive(yaxis)}
         />
     );
 }

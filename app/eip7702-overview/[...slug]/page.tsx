@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { labelFor } from "@/lib/charts/palette";
 import { getOverviewData7702 } from "@/app/actions/getOverviewData7702"
 import { StatCard } from "@/components/stat-card";
 import { TimeSelect } from "@/components/time-select";
@@ -50,7 +51,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
       timeframe === 'month' ? 'Monthly' :
         'Weekly';
 
-  const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+  const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
   return (
     <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
@@ -127,7 +128,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardDescription>Wallets that have an active 7702 authorization</CardDescription>
           </CardHeader>
           <CardContent>
-            {chain != 'all' ? <SimpleLineChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} /> : <UnifiedLineChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} lineConfig={CHAIN_LINES_7702} />}
+            {chain != 'all' ? <SimpleLineChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} subtitle="Daily count" /> : <UnifiedAreaChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} subtitle="Daily count, by chain (a wallet live on two chains counts twice)" />}
           </CardContent>
         </Card>
         <Card>
@@ -136,7 +137,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardDescription>Contracts that are authorized by at least one wallet</CardDescription>
           </CardHeader>
           <CardContent>
-            {chain != 'all' ? <SimpleAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} /> : <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} />}
+            {chain != 'all' ? <SimpleAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} subtitle="Daily count" /> : <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} subtitle="Daily count, by chain (a contract in use on two chains counts twice)" />}
           </CardContent>
         </Card>
       </div>
@@ -147,7 +148,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
               <CardTitle>{"Live Smart Accounts Market Share"}</CardTitle>
             </CardHeader>
             <CardContent>
-              <UnifiedAreaChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} />
+              <UnifiedAreaChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} subtitle="Daily share of live smart accounts, by chain" />
             </CardContent>
           </Card>
           <Card>
@@ -155,7 +156,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
               <CardTitle>{"In-use Authorized Contracts Market Share"}</CardTitle>
             </CardHeader>
             <CardContent>
-              <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} />
+              <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} subtitle="Daily share of in-use contracts, by chain" />
             </CardContent>
           </Card>
         </div>

@@ -1,6 +1,7 @@
 // Server-side shaping: long-format API rows -> columnar series for one chart.
 // Runs in server components only, so the raw rows never reach the browser.
 
+import { cache as requestCache } from "react";
 import { dayKey, parseDay, type Period } from "./format";
 import { MAX_SERIES, isGreyKey } from "./palette";
 
@@ -29,9 +30,9 @@ export function detectPeriod(dates: string[]): Period {
     for (let i = 1; i < Math.min(dates.length, 40); i++) {
         diffs.push((parseDay(dates[i]).getTime() - parseDay(dates[i - 1]).getTime()) / DAY);
     }
-    diffs.sort((a, b) => a - b);
-    const med = diffs[Math.floor(diffs.length / 2)];
-    return med <= 1.5 ? "day" : med <= 8 ? "week" : "month";
+    // Missing periods only lengthen steps, so the smallest step is the period.
+    const step = Math.min(...diffs);
+    return step <= 1.5 ? "day" : step <= 8 ? "week" : "month";
 }
 
 export function periodEnd(start: string, period: Period): number {
@@ -50,8 +51,13 @@ type PivotOptions = {
     x?: string;
     y: string;
     segment?: string;
-    /** Only these segment values, in this order (the old *_BARS configs). */
+    /** Named series, in this order (the old *_BARS configs). Any other segment
+     *  is folded into "Other", never dropped, so totals match the API. */
     keys?: string[];
+    /** Segments left out on purpose (e.g. "No paymaster"); say so in the subtitle. */
+    exclude?: string[];
+    /** "drop" for lines of non-additive measures, where an Other line would mean nothing. */
+    unlisted?: "fold" | "drop";
     /** Fold the tail into "Other" when there are more series than this. */
     maxSeries?: number;
     /** Missing values: 0 for stacks, null (gap) for lines. */
@@ -72,7 +78,21 @@ export function pivot(rows: Row[] | undefined | null, opts: PivotOptions): Serie
     return s;
 }
 
-const round = (v: number | null) => (v === null ? null : Number.isInteger(v) ? v : Math.round(v * 100) / 100);
+// One table per request: equal arrays (the shared date axis of every chart on
+// a page, a line and a share chart drawn from the same column) become the same
+// object, which React's RSC serialiser then sends once and references after.
+const internTable = requestCache(() => new Map<string, unknown[]>());
+function intern<T extends string | number | null>(arr: T[]): T[] {
+    const m = internTable();
+    const k = arr.join(",");
+    const hit = m.get(k) as T[] | undefined;
+    if (hit) return hit;
+    m.set(k, arr);
+    return arr;
+}
+
+const round = (v: number | null) => (v === null ? null : Number.isInteger(v) ? v : Number(v.toPrecision(6)));
+const isOtherKey = (k: string) => /^others?$/i.test(k);
 
 function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
     const x = opts.x ?? "DATE";
@@ -93,7 +113,12 @@ function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
         if (!seenSet.has(seg)) { seenSet.add(seg); seen.push(seg); }
     }
     const dates = [...byDate.keys()].sort();
-    let keys = opts.segment ? (opts.keys ? opts.keys.filter(k => seenSet.has(k)) : seen) : ["__value"];
+    const excluded = new Set(opts.exclude ?? []);
+    const all = opts.segment ? seen.filter(k => !excluded.has(k)) : ["__value"];
+    // Configured keys first, in config order; everything else is a fold candidate.
+    const named = opts.segment && opts.keys ? opts.keys.filter(k => seenSet.has(k) && !excluded.has(k)) : null;
+    let keys = named ? (opts.unlisted === "drop" ? named : [...named, ...all.filter(k => !named.includes(k))]) : all;
+    if (!keys.length || !dates.length) return { dates: [], keys: [], values: [], period: "month", partial: false };
     const col = (k: string) => dates.map(d => byDate.get(d)!.get(k) ?? fill);
     let values = keys.map(col);
     const period = detectPeriod(dates);
@@ -101,47 +126,45 @@ function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
 
     let folded: Series["folded"];
     const max = opts.maxSeries ?? MAX_SERIES;
-    if (keys.length > max) {
+    // Forced into Other: segments outside the config list, and an API segment
+    // literally called "Other" (so there is only ever one Other).
+    const forced = new Set(keys.filter(k => (named && !named.includes(k)) || isOtherKey(k)));
+    if (keys.length > max || forced.size) {
         // Rank by volume over the most recent 12 full periods, so the chart shows
         // who matters now. Grey keys (Unknown) stay visible if they rank.
         const end = partial ? dates.length - 1 : dates.length;
         const start = Math.max(0, end - 12);
         const score = (vals: (number | null)[]) => vals.slice(start, end).reduce<number>((a, v) => a + Math.abs(v ?? 0), 0);
-        const ranked = keys.map((k, i) => ({ k, i, s: score(values[i]) }))
-            .sort((a, b) => b.s - a.s);
-        const keep = new Set(ranked.slice(0, max - 1).map(r => r.k));
+        const candidates = keys.filter(k => !forced.has(k));
+        const room = candidates.length + (forced.size ? 1 : 0) > max ? max - 1 : candidates.length;
+        const ranked = candidates.map(k => ({ k, s: score(values[keys.indexOf(k)]) })).sort((a, b) => b.s - a.s);
+        const keep = new Set(ranked.slice(0, room).map(r => r.k));
         const keptKeys = keys.filter(k => keep.has(k));
         const restIdx = keys.map((k, i) => (keep.has(k) ? -1 : i)).filter(i => i >= 0);
-        const other = dates.map((_, j) => restIdx.reduce((a, i) => a + (values[i][j] ?? 0), 0));
-        folded = {
-            keys: restIdx.map(i => keys[i]).filter((_, n) => values[restIdx[n]].some(v => (v ?? 0) !== 0)),
-            values: restIdx.filter(i => values[i].some(v => (v ?? 0) !== 0)).map(i => values[i].map(v => round(v) ?? 0)),
-        };
-        values = [...keptKeys.map(k => values[keys.indexOf(k)]), other];
-        keys = [...keptKeys, "Other"];
+        const nonzero = restIdx.filter(i => values[i].some(v => (v ?? 0) !== 0));
+        if (nonzero.length) {
+            const other = dates.map((_, j) => restIdx.reduce((a, i) => a + (values[i][j] ?? 0), 0));
+            folded = {
+                keys: nonzero.map(i => keys[i]),
+                values: nonzero.map(i => values[i].map(v => round(v) ?? 0)),
+            };
+            values = [...keptKeys.map(k => values[keys.indexOf(k)]), other];
+            keys = [...keptKeys, "Other"];
+        } else {
+            values = keptKeys.map(k => values[keys.indexOf(k)]);
+            keys = keptKeys;
+        }
     }
     // Grey keys sit at the top of the stack so coloured series share a baseline.
     const order = keys.map((k, i) => i).sort((a, b) => Number(isGreyKey(keys[a])) - Number(isGreyKey(keys[b])) || a - b);
     return {
-        dates,
+        dates: intern(dates),
         keys: order.map(i => keys[i]),
-        values: order.map(i => values[i].map(round)),
+        values: order.map(i => intern(values[i].map(round))),
         period,
         partial,
         folded,
     };
 }
 
-/** Ticks for [min, max] with a "nice" step and 3–5 intervals. */
-export function niceTicks(min: number, max: number, target = 4): number[] {
-    if (max === min) { max = min + 1; }
-    const span = max - min;
-    const raw = span / target;
-    const p = 10 ** Math.floor(Math.log10(raw));
-    const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw) ?? 10 * p;
-    const lo = Math.floor(min / step) * step;
-    const hi = Math.ceil(max / step) * step;
-    const out: number[] = [];
-    for (let v = lo; v <= hi + step / 1e6; v += step) out.push(Math.abs(v) < step / 1e6 ? 0 : v);
-    return out;
-}
+export { niceTicks } from "./ticks";

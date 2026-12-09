@@ -1,6 +1,6 @@
 import { TimeSeriesChart } from "@/components/charts/time-series-chart";
 import { pivot } from "@/lib/charts/series";
-import { configColors, configKeys, nounFor, type AnyRows } from "@/components/charts/legacy";
+import { configColors, configKeys, nounFor, type AnyRows, isAdditive } from "@/components/charts/legacy";
 import type { BarConfig } from "@/components/bar-config";
 
 interface BarChartProps {
@@ -12,10 +12,13 @@ interface BarChartProps {
     isPercentage?: boolean;
     barConfig: BarConfig[];
     subtitle?: string;
+    headline?: boolean;
+    /** Segments left out on purpose; the subtitle must say so. */
+    exclude?: string[];
 }
 
-export function UnifiedBarChart({ data, xaxis, yaxis, segment, usd = false, isPercentage = false, barConfig, subtitle }: BarChartProps) {
-    const series = pivot(data, { x: xaxis, y: yaxis, segment, keys: configKeys(barConfig) });
+export function UnifiedBarChart({ data, xaxis, yaxis, segment, usd = false, isPercentage = false, barConfig, subtitle, headline, exclude }: BarChartProps) {
+    const series = pivot(data, { x: xaxis, y: yaxis, segment, keys: configKeys(barConfig), exclude });
     return (
         <TimeSeriesChart
             series={series}
@@ -24,7 +27,7 @@ export function UnifiedBarChart({ data, xaxis, yaxis, segment, usd = false, isPe
             format={usd ? "usd" : "number"}
             colors={configColors(barConfig)}
             segmentNoun={nounFor(segment)}
-            subtitle={subtitle}
+            subtitle={subtitle} headline={headline} additive={isAdditive(yaxis)}
         />
     );
 }

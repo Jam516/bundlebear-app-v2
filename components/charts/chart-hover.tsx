@@ -50,7 +50,8 @@ export function ChartHover({ dates, period, labels, colors, values, format, shar
         const rows = labels
             .map((label, k) => ({ label, color: colors[k], v: values[k][idx] }))
             .filter(r => r.v !== null && r.v !== 0)
-            .sort((a, b) => (b.v ?? 0) - (a.v ?? 0));
+            // Other stays last, so its members print right under it.
+            .sort((a, b) => Number(a.label === "Other") - Number(b.label === "Other") || (b.v ?? 0) - (a.v ?? 0));
         const fmt = (v: number) => (share ? `${total ? ((Math.max(0, v) / total) * 100).toFixed(1) : "0.0"}%` : formatValueFull(v, format));
         const otherMembers = folded
             ? folded.labels.map((label, j) => ({ label, v: folded.values[j][idx] })).filter(m => m.v).sort((a, b) => b.v - a.v)
@@ -89,7 +90,7 @@ export function ChartHover({ dates, period, labels, colors, values, format, shar
                 )}
                 {showTotal && rows.length > 1 && (
                     <div className="bb-tip-r bb-tip-total">
-                        <span>Total</span>
+                        <span>{rows.some(r => (r.v ?? 0) < 0) ? "Net" : "Total"}</span>
                         <b>{formatValueFull(values.reduce((a, col) => a + (col[idx] ?? 0), 0), format)}</b>
                     </div>
                 )}
@@ -111,7 +112,7 @@ export function ChartHover({ dates, period, labels, colors, values, format, shar
             onFocus={() => setIdx(i => i ?? n - 1)}
             onBlur={() => setIdx(null)}
         >
-            {idx !== null && <span className="bb-band" style={{ left: `${(idx / n) * 100}%`, width: `${100 / n}%` }} />}
+            {idx !== null && <span className="bb-band" style={{ width: `${100 / n}%`, transform: `translateX(${idx * 100}%)` }} />}
             {tip}
             <span className="sr-only" aria-live="polite">{summary}</span>
         </div>

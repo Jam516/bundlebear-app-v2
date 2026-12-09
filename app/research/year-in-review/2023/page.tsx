@@ -72,7 +72,7 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly UserOps</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -83,7 +83,7 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly Active Accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_active_accounts} xaxis="DATE" yaxis="ACTIVES" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_active_accounts} xaxis="DATE" yaxis="ACTIVES" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -110,7 +110,7 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Chains Share of Monthly UserOps</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={month_chain_ops} 
                                 xaxis="DATE" 
                                 yaxis="NUM_USEROPS" 
@@ -139,7 +139,7 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly Bundle Transactions</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_txns} xaxis="DATE" yaxis="NUM_TRANSACTIONS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_txns} xaxis="DATE" yaxis="NUM_TRANSACTIONS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -179,7 +179,7 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly Paymaster Volume</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_paymaster} xaxis="DATE" yaxis="GAS_SPENT" usd={true} />
+                            <SimpleLineChart headline={false} data={monthly_paymaster} xaxis="DATE" yaxis="GAS_SPENT" usd={true} />
                         </CardContent>
                     </Card>
 

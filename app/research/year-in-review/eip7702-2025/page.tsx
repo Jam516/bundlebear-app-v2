@@ -137,7 +137,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Monthly Transacting Non-Hacker Accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_active_noncrime} xaxis="DATE" yaxis="ACTIVE_ACCOUNTS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_active_noncrime} xaxis="DATE" yaxis="ACTIVE_ACCOUNTS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -158,7 +158,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Non-Hacker Transacting Accounts by Chain</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={noncrime_by_chain} 
                                 xaxis="DATE" 
                                 yaxis="ACTIVE_ACCOUNTS" 
@@ -183,7 +183,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Non-Hacker Smart Account Actions by Type</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={actions_by_type} 
                                 xaxis="DATE" 
                                 yaxis="NUM_ACTIONS" 
@@ -230,7 +230,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Monthly UserOps by EIP-7702 accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_7702_userops} xaxis="DATE" yaxis="USEROPS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_7702_userops} xaxis="DATE" yaxis="USEROPS" usd={false} />
                         </CardContent>
                     </Card>
 

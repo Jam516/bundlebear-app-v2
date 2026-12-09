@@ -45,6 +45,10 @@ export function resolveColors(keys: string[], explicit: Record<string, string> =
     for (const k of keys) {
         if (out[k]) continue;
         while (slot < PALETTE.length && used.has(PALETTE[slot])) slot++;
+        if (process.env.NODE_ENV !== "production" && Object.keys(explicit).length) {
+            // A configured chart met a key with no colour: it may borrow another entity's.
+            console.warn(`[charts] no fixed colour for "${k}"; using palette slot ${slot}`);
+        }
         out[k] = slot < PALETTE.length ? PALETTE[slot] : GREY_OTHER;
         used.add(out[k]);
     }
@@ -89,6 +93,7 @@ export const CHAIN_COLORS: Record<string, string> = {
     gnosis: GREEN,
     polygon: VIOLET,
     ethereum: RED,
+    unichain: ORANGE, // EIP-7702 pages only, where World Chain is never charted
 };
 
 /** Infrastructure providers keep one colour across bundler, paymaster and factory pages. */

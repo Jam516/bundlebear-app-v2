@@ -1,4 +1,5 @@
 import { getOverviewData } from "@/app/actions/getOverviewData"
+import { labelFor } from "@/lib/charts/palette";
 import { Metadata } from "next";
 import { StatCard } from "@/components/stat-card";
 import { TimeSelect } from "@/components/time-select";
@@ -42,7 +43,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
       timeframe === 'month' ? 'Monthly' :
         'Weekly';
 
-  const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+  const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
   return (
     <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
@@ -138,7 +139,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
             <CardTitle>{chainlabel + titleparam + " Bundler Revenue"}</CardTitle>
           </CardHeader>
           <CardContent>
-            {chain != 'all' ? <SimpleBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} usd={true} /> : <UnifiedBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} />}
+            {chain != 'all' ? <SimpleBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} usd={true} subtitle="Net on-chain bundler revenue (fees received minus gas paid), USD" /> : <UnifiedBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} subtitle="Net on-chain bundler revenue (fees received minus gas paid), USD, by chain" />}
           </CardContent>
         </Card>
         <Card>
@@ -146,7 +147,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
             <CardTitle>{chainlabel + titleparam + " Paymaster Gas Spend"}</CardTitle>
           </CardHeader>
           <CardContent>
-            {chain != 'all' ? <SimpleBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} usd={true} /> : <UnifiedBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} />}
+            {chain != 'all' ? <SimpleBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} usd={true} /> : <UnifiedBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} subtitle="Net on-chain bundler revenue (fees received minus gas paid), USD, by chain" />}
           </CardContent>
         </Card>
       </div>

@@ -11,6 +11,7 @@ import {
     useReactTable,
 } from "@tanstack/react-table"
 import type { ColumnMeta } from "@/components/columns"
+import { isGreyKey } from "@/lib/charts/palette"
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -18,12 +19,14 @@ interface DataTableProps<TData, TValue> {
     entity: boolean
     /** Show a rank number before the first column (leaderboards). */
     rank?: boolean
+    /** What the table covers (window, scope, ranking), shown above it. */
+    caption?: string
 }
 
 // One table style for every leaderboard: right-aligned tabular numbers, a
 // sticky first column, inline share bars on the main metric, and sideways
 // scrolling inside the card only (never the page).
-export function DataTable<TData, TValue>({ columns, data, entity, rank }: DataTableProps<TData, TValue>) {
+export function DataTable<TData, TValue>({ columns, data, entity, rank, caption }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = React.useState<SortingState>([])
 
     const max = React.useMemo(() => {
@@ -53,6 +56,7 @@ export function DataTable<TData, TValue>({ columns, data, entity, rank }: DataTa
     return (
         <div className="bb-table-wrap">
             <table className="bb-table">
+                {caption && <caption className="bb-caption">{caption}</caption>}
                 <thead>
                     {table.getHeaderGroups().map(headerGroup => (
                         <tr key={headerGroup.id}>
@@ -75,13 +79,19 @@ export function DataTable<TData, TValue>({ columns, data, entity, rank }: DataTa
                 </thead>
                 <tbody>
                     {table.getRowModel().rows?.length ? (
-                        table.getRowModel().rows.map((row, r) => (
-                            <tr key={row.id}>
+                        (() => {
+                            // "Unknown" is not a competitor: no rank, greyed.
+                            let rankN = 0
+                            return table.getRowModel().rows.map(row => {
+                            const grey = isGreyKey(String(row.getVisibleCells()[0]?.getValue() ?? ""))
+                            const r = grey ? null : ++rankN
+                            return (
+                            <tr key={row.id} className={grey ? "bb-row-grey" : undefined}>
                                 {row.getVisibleCells().map((cell, index) => {
                                     const meta = cell.column.columnDef.meta as ColumnMeta | undefined
                                     return (
                                         <td key={cell.id} className={[index === 0 ? "bb-sticky" : "", meta?.numeric ? "bb-td-num" : ""].join(" ")}>
-                                            {index === 0 && showRank && <span className="bb-rank">{r + 1}</span>}
+                                            {index === 0 && showRank && <span className="bb-rank">{r ?? ""}</span>}
                                             {index === 0 && entity ? (
                                                 <Link className="bb-link" href={`/entity/all/week/${cell.getValue()}`}>
                                                     {cell.getValue() as string}
@@ -93,7 +103,9 @@ export function DataTable<TData, TValue>({ columns, data, entity, rank }: DataTa
                                     )
                                 })}
                             </tr>
-                        ))
+                            )
+                            })
+                        })()
                     ) : (
                         <tr>
                             <td colSpan={columns.length} className="bb-table-empty">

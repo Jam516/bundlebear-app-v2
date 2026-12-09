@@ -36,3 +36,10 @@ export function configColors(config?: { dataKey: string; fill?: string; stroke?:
 }
 
 export type AnyRows = Row[] | undefined | null;
+
+/** Counts of distinct things (accounts, senders, users, contracts) can't be
+ *  summed across chains or apps: the same wallet would count more than once.
+ *  Volumes (UserOps, txns, USD) can. */
+export function isAdditive(measure?: string) {
+    return !/ACCOUNT|SENDER|ACTIVE|WALLET|USER(?!OP)|UNIQUE|CONTRACT/i.test(measure ?? "");
+}

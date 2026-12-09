@@ -176,19 +176,18 @@ body {
   font-size: 13px;
   color: var(--bb-muted);
 }
+/* The legend wraps: every colour is named, also in a cropped screenshot.
+   It is server-rendered, so wrapping never shifts the layout after load. */
 .bb-legend {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin: 10px 0 0;
-  padding: 0 24px 2px 0;
+  padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
   white-space: nowrap;
   font-size: 12px;
   color: var(--bb-ink-2);
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
 }
 .bb-legend::-webkit-scrollbar {
   display: none;
@@ -210,6 +209,10 @@ body {
   height: 3px;
   width: 12px;
   border-radius: 2px;
+}
+.bb-legend i.bb-sw-net {
+  height: 2px;
+  background: var(--bb-ink);
 }
 
 /* plot box: fixed heights per breakpoint, so skeletons match exactly */
@@ -391,10 +394,26 @@ body {
   font-size: 12px;
   color: var(--bb-muted);
 }
+/* Hover moves on the compositor only: the band slides with transform. */
+.bb-band {
+  left: 0;
+}
+.bb-hover:hover .bb-band,
+.bb-hover:focus .bb-band {
+  will-change: transform;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .bb-band,
+  .bb-band {
+    transition: transform 120ms ease-out;
+  }
+}
+@media (max-width: 520px) {
   .bb-tip {
-    transition: left 120ms ease-out, right 120ms ease-out;
+    max-height: calc(100% - 8px);
+    overflow: hidden;
+  }
+  .bb-tip-other .bb-tip-r:nth-child(n + 4) {
+    display: none;
   }
 }
 .bb-propbar {
@@ -452,6 +471,24 @@ body {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  /* Scroll shadow on the right edge while more columns are off-screen. */
+  background:
+    linear-gradient(270deg, #fff 30%, rgba(255, 255, 255, 0)) right / 24px 100% no-repeat local,
+    linear-gradient(270deg, rgba(17, 24, 39, 0.1), rgba(17, 24, 39, 0)) right / 12px 100% no-repeat scroll;
+}
+.bb-caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 12px 8px;
+  font-size: 12px;
+  color: var(--bb-muted);
+}
+.bb-row-grey td,
+.bb-row-grey td .bb-link {
+  color: var(--bb-muted);
+}
+.bb-th-num .bb-sort {
+  flex-direction: row-reverse;
 }
 .bb-table {
   width: 100%;
@@ -507,7 +544,7 @@ body {
   background: none;
   border: 0;
   padding: 4px 0;
-  min-height: 28px;
+  min-height: 32px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -683,5 +720,35 @@ body {
   }
   to {
     background-position: -100% 0;
+  }
+}
+
+/* Pending switches (period links, chain tabs): the next page can take seconds. */
+.bb-seg a {
+  position: relative;
+}
+.bb-seg-pending {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--bb-ink-2);
+  animation: bb-pulse 900ms ease-in-out infinite;
+}
+[data-pending] [data-state="active"] {
+  animation: bb-pulse 900ms ease-in-out infinite;
+}
+@keyframes bb-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-seg-pending,
+  [data-pending] [data-state="active"] {
+    animation: none;
+    opacity: 0.6;
   }
 }

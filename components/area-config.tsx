@@ -1,6 +1,6 @@
 // Which series each chart shows (and in which stack order), with colours from
 // the validated palette in lib/charts/palette.ts. Colour follows the entity.
-import { CHAIN_COLORS, PROVIDER_COLORS, GREY_UNKNOWN } from "@/lib/charts/palette";
+import { CHAIN_COLORS } from "@/lib/charts/palette";
 
 export type BarConfig = {
     dataKey: string;

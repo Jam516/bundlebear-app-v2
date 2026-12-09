@@ -82,7 +82,7 @@ export default function YIR2024Page() {
                             <CardTitle className="mx-auto">Monthly UserOps</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -148,7 +148,7 @@ export default function YIR2024Page() {
                             <CardTitle className="mx-auto">Chain Share of Monthly Active Repeat-use Accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={month_chain_multi_accounts} 
                                 xaxis="DATE" 
                                 yaxis="ACTIVE_ACCOUNTS" 

@@ -78,7 +78,7 @@ export default function YIR2024H1Page() {
                             <CardTitle className="mx-auto">Monthly Active Accounts by Category</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={monthly_ops_category} 
                                 xaxis="DATE" 
                                 yaxis="NUM_ACCOUNTS" 
@@ -103,7 +103,7 @@ export default function YIR2024H1Page() {
                             <CardTitle className="mx-auto">Monthly Heavy Users by Chain</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={heavy_users_chain} 
                                 xaxis="DATE" 
                                 yaxis="NUM_ACCOUNTS" 

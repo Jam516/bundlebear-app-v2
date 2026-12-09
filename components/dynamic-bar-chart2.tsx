@@ -1,4 +1,5 @@
 import { TimeSeriesChart } from "@/components/charts/time-series-chart";
+import { isAdditive } from "@/components/charts/legacy";
 import { pivot } from "@/lib/charts/series";
 import type { AnyRows } from "@/components/charts/legacy";
 
@@ -6,13 +7,14 @@ interface Props {
     data: AnyRows;
     isPercentage?: boolean;
     subtitle?: string;
+    headline?: boolean;
     // Accepted for compatibility; colours now come from the validated palette.
     colorMap?: Record<string, string>;
     dateFormat?: string;
     height?: number;
 }
 
-export function DynamicBarChart2({ data, isPercentage = false, subtitle }: Props) {
+export function DynamicBarChart2({ data, isPercentage = false, subtitle, headline }: Props) {
     const series = pivot(data, { x: "DATE", y: "NUM_OPS", segment: "PROJECT" });
     return (
         <TimeSeriesChart
@@ -20,7 +22,7 @@ export function DynamicBarChart2({ data, isPercentage = false, subtitle }: Props
             mark="bar"
             stack={isPercentage ? "share" : "stack"}
             segmentNoun="app"
-            subtitle={subtitle}
+            subtitle={subtitle} headline={headline} additive={isAdditive("NUM_OPS")}
         />
     );
 }

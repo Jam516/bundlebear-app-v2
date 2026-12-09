@@ -1,4 +1,5 @@
 import { getOverlapData } from "@/app/actions/getOverlapData";
+import { labelFor } from "@/lib/charts/palette";
 import { Metadata } from "next";
 import { TimeSelect } from "@/components/time-select";
 import {
@@ -42,7 +43,7 @@ export default async function OverlapPage({ params }: { params: tParams }) {
             timeframe === 'month' ? 'Monthly' :
                 'Weekly';
 
-    const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+    const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
     const appUseropsData = data.eip7702_x_erc4337_app_userops.map((entry) => ({
         DATE: entry.DATE,

@@ -1,4 +1,5 @@
 import { TimeSeriesChart } from "@/components/charts/time-series-chart";
+import { isAdditive } from "@/components/charts/legacy";
 import { pivot } from "@/lib/charts/series";
 import type { AnyRows } from "@/components/charts/legacy";
 
@@ -10,9 +11,10 @@ interface SimpleLineChartProps {
     percent?: boolean;
     percentDecimals?: number;
     subtitle?: string;
+    headline?: boolean;
 }
 
-export function SimpleLineChart({ data, xaxis, yaxis, usd = false, percent = false, subtitle }: SimpleLineChartProps) {
+export function SimpleLineChart({ data, xaxis, yaxis, usd = false, percent = false, subtitle, headline }: SimpleLineChartProps) {
     const series = pivot(data, { x: xaxis, y: yaxis, fill: null });
     return (
         <TimeSeriesChart
@@ -20,7 +22,7 @@ export function SimpleLineChart({ data, xaxis, yaxis, usd = false, percent = fal
             mark="line"
             stack="none"
             format={percent ? "percent" : usd ? "usd" : "number"}
-            subtitle={subtitle}
+            subtitle={subtitle} headline={headline} additive={isAdditive(yaxis)}
         />
     );
 }
