@@ -78,7 +78,10 @@ export const LABELS: Record<string, string> = {
 };
 
 export function labelFor(key: string): string {
-    return LABELS[key] ?? key.replace(/_/g, " ");
+    if (LABELS[key]) return LABELS[key];
+    // Unlabelled contracts: "0x845a…ce57" fits a legend on a phone.
+    if (/^0x[0-9a-fA-F]{40}$/.test(key)) return `${key.slice(0, 6)}…${key.slice(-4)}`;
+    return key.replace(/_/g, " ");
 }
 
 const [BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED] = PALETTE;
