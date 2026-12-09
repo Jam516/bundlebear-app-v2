@@ -46,7 +46,9 @@ export type AnyRows = Row[] | undefined | null;
  *  Volumes (UserOps, txns, USD) can. */
 export function isAdditive(measure?: string, segment?: string) {
     // Engagement buckets (1 UserOp, 2-10, more than 10) don't overlap, so they add up.
-    // So do factories: every account is deployed by exactly one.
-    if (segment === "CATEGORY" || segment === "FACTORY_NAME" || segment === "DEPLOYER_NAME") return true;
+    // So do deployments by factory: every account is deployed once, by one factory.
+    // (Active accounts by factory are left non-additive: a wallet active on two
+    // chains may count once per chain in the all-chain series.)
+    if (segment === "CATEGORY" || segment === "DEPLOYER_NAME") return true;
     return !/ACCOUNT|SENDER|ACTIVE|WALLET|USER(?!OP)|UNIQUE|CONTRACT/i.test(measure ?? "");
 }

@@ -78,6 +78,12 @@
       "lever": "outside-judge",
       "change": "FAIL: 14 must-fixes (table ranks, wrong subtitle, factories series, cross-chart colours, CVD in 7702 stacks, double-count caveats, daily Lighthouse 89)",
       "date": "2026-12-09"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS after 2 re-runs: design, copy, numbers 0 must-fix; daily overview Lighthouse median 90.5 (borderline)",
+      "date": "2026-12-09"
     }
   ]
 }

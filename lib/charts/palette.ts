@@ -104,8 +104,8 @@ const [BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED] = PALETTE;
 
 /** Chains keep one colour on every chart. Config order (the stack order) is
  *  ethereum, base, bsc, gnosis, optimism, worldchain/unichain, polygon, arbitrum:
- *  neighbours stay at least 13.6 OKLab ΔE apart under protan and deutan, even
- *  when a chain is missing. Chains without a colour fold into Other. */
+ *  neighbours stay at least 13.6 OKLab ΔE apart under protan and deutan for the
+ *  chain sets charted today; stacked segments also get a hairline separator. Chains without a colour fold into Other. */
 export const CHAIN_COLORS: Record<string, string> = {
     base: BLUE,
     worldchain: ORANGE,

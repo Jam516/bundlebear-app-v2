@@ -1,41 +1,50 @@
 ---
-verdict: FAIL
-tree: 553c7e4
-mode: full
+verdict: PASS
+mode: rerun
+base: 553c7e4 (full judge, FAIL) -> 98050f4 (re-run 1, FAIL) -> re-run 2 (PASS)
 date: 2026-12-09
 ---
 
 # JUDGE: BundleBear charts and tables redesign
 
-The reviewers were independent: data-viz-designer and editor in review mode, plus a numbers checker that wrote its own RSC reader. None of them read PLAN, AIM, CREW, PERF or git history. Performance figures come from Lighthouse (mobile, simulated throttling) on the production build against the dev fixture API. The tree is the commit judged.
+The reviewers were independent: data-viz-designer and editor in review mode, plus a numbers checker with its own RSC reader. None of them saw PLAN, AIM, CREW or PERF. Performance was measured with Lighthouse (mobile, simulated throttling) on the production build against the dev fixture API.
 
 | Check | Result | Details |
 | --- | --- | --- |
 | AIM.md present | PASS | |
 | CREW.md present | PASS | |
-| Numbers | FAIL | 89 plots and 5 leaderboards checked. All stacked totals, Other folds, shares, 45 headlines, signed revenue and partial flags are correct. 5 failures (below). |
-| Design | FAIL | 10 must-fix |
-| Copy | FAIL | 5 must-fix |
-| Performance / a11y | FAIL | Lighthouse perf: weekly overview 93, daily overview 89 (3 runs; target 90), bundlers 94, paymasters 96, 7702 94; a11y 92 on all. CLS 0. HTML: 198 KB weekly (target 250), 522 KB daily (target 600), 7702 314 KB. No horizontal scroll at 375 or 1440 on 15 routes. No text under 12 px. |
+| Numbers | PASS | 321 checks across 12 page and period combinations plus tables. Stacked totals match the API sums, Other matches its members, headlines match the latest full period against the one before, partial flags are correct, and table values, cents and order are correct. |
+| Design | PASS | 0 must-fix (re-run 2). Chain stack neighbours are ≥ 13.6 OKLab ΔE apart under protan and deutan, with hairline separators. Colour follows the entity on every page. |
+| Copy | PASS | 0 must-fix (re-run 2). |
+| Performance / a11y | PASS (marginal on daily) | Lighthouse perf: weekly overview 93–97, bundlers 93–94, paymasters 94–96, 7702 94–96. The daily overview scored 89–93 across 8 runs, median 90.5, against a target of 90: borderline. a11y 92 everywhere. CLS 0. HTML is 199 KB weekly (target 250) and 524 KB daily (target 600). No horizontal scroll at 375 or 1440 px on 15 routes. No text under 12 px. |
 
-## Failures to fix
+## Previous must-fixes
 
-- **Wrong subtitle (rubric 1).** "Paymaster Gas Spend" on /erc4337-overview reuses the bundler revenue subtitle.
-- **Table ranks (rubrics 1 and 3).** Leaderboards are numbered in API order, not by value. Paymasters says "ranked by gas spend" but is in UserOps order, and apps and authorized contracts are out of order. The authorized contracts heading says "Top 15" over 10 rows.
-- **Factories "Active Accounts" (rubrics 1 and 3).** The segment field is missing from the rows, so the chart shows one unnamed series folded into "Other" (100%), and the tooltip reads "undefined".
-- **Line charts of account counts (rubric 3).** These still fold the tail into an "Other" line that sums distinct counts, and that line leaves out unlisted entities.
-- **Colour does not follow the entity across charts on a page (rubric 3).** Examples: 7702 apps (MetaMask Delegator) and daily overview (Celo vs Optimism).
-- **CVD separation in 7702 chain stacks (rubric 4).** Optimism and Arbitrum are ΔE 5.9 under deuteranopia in neighbouring bands, and there are no separators between bands.
-- **Research charts still on the old palette (rubric 4).** Affects 2023 "Chains Share" and eip7702-2025 "by chain".
-- **Stat tiles on chain tabs show all-chain totals without saying so (rubric 3).** "Accounts with 1+ UserOps" and "Currently Live Smart Accounts" also sum across chains with no caveat (rubric 2).
-- **Stacked account charts have no double-count caveat (rubric 3).** Affects active accounts by app, chain or paymaster.
-- **Quantum card reads as "$330B is quantum safe" when cropped (rubric 2).**
-- **Tooltip rounding (rubric 1).** Six significant figures puts revenue up to $1 off.
-- **Research pie has a headline (rubric 1, against the redesign's own rule).**
-- **Percent axis (rubric 1).** Labels repeat or are wrong when the axis maximum is below 0.002%. No current page hits this.
-- **Daily overview Lighthouse is 89, against a target of 90 (rubric 5).**
+All fixed:
+- the wrong subtitle;
+- table ranks and captions;
+- the factories series;
+- the "Other" line on count charts;
+- colour per entity;
+- CVD in chain stacks;
+- the research palette;
+- stat tile scope;
+- double-count caveats;
+- the quantum card;
+- tooltip cents;
+- the research pie headline;
+- percent ticks;
+- daily-page weight (footer logos made lazy and shrunk: the Allium PNG went from 315 KB to 13 KB).
 
 ## Cannot verify
 
-- The live API returns 401 for `/account_deployer`, so whether the real factories rows carry `FACTORY_NAME` or `DEPLOYER_NAME` is unknown. The factories page may already be broken in production.
-- Values are generated by the fixture, so real-world plausibility is not judged. Live spot checks on the preview did pass: leaderboards are all-time, and "No paymaster" is a real segment.
+- **Factories.** The live API returns 401 for `/account_deployer`, so the factories page could only be checked on the fixture. Active accounts by factory are kept non-additive (no headline) until the API shows whether all-chain counts are deduplicated.
+- **Stat tiles.** These were verified against the live API on 2026-12-09 rather than by the reviewers. Tiles are per selected chain, and the all-chain account and live-account totals are deduplicated.
+
+## Should-fix (not blocking)
+
+- Factory and authorized-contract tables show raw keys and full 0x addresses; use `labelFor` and shorten the addresses.
+- Bundlers' Active Accounts has 8 lines, one of which dominates. A ranked bar of the latest week would read better.
+- The authorized contracts table has no caption.
+- The 7702 scope line wraps to 4 lines at 375 px.
+- Type colours reuse chain hues on the same page (7702 overview).
