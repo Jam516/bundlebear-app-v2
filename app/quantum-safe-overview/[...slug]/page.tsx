@@ -78,6 +78,7 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
                 <Card>
                     <CardHeader>
                         <CardTitle>Quantum Safe Wallet Balances Breakdown</CardTitle>
+                        <p className="text-sm text-muted-foreground">Percentages are of USD balance in each bucket</p>
                     </CardHeader>
                     <CardContent className="flex justify-center">
                         <DataTable columns={quantumsafebucketcolumns} data={data.balances_breakdown} entity={false} />
