@@ -13,7 +13,7 @@ export const QUANTUM_CHAINS: { value: string; label: string; explorer?: string }
 ];
 
 /** Block explorer address URL prefix for a chain. Cross-chain balances have no
- *  single chain, so they link to Etherscan (the same address on Ethereum). */
+ *  single chain, so they link to Blockscan, which lists the address on every chain. */
 export function explorerFor(chain: string): string {
-    return QUANTUM_CHAINS.find(c => c.value === chain)?.explorer ?? "https://etherscan.io/address/"
+    return QUANTUM_CHAINS.find(c => c.value === chain)?.explorer ?? "https://blockscan.com/address/"
 }
