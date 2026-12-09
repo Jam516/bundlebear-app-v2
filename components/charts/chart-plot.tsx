@@ -14,6 +14,8 @@ export type PlotProps = {
     dates: string[];
     period: Period;
     partial: boolean;
+    /** The partial period has ended by the calendar but is still being filled. */
+    settling?: boolean;
     labels: string[];
     colors: string[];
     values: (number | null)[][];
@@ -35,7 +37,7 @@ const r = (v: number) => Math.round(v * 10) / 10;
 const xy = (v: number) => (v < 0 ? `${v}` : ` ${v}`);
 
 export function ChartPlot(p: PlotProps) {
-    const { dates, period, partial, labels, colors, values, mark, stacked, share, net, showTotal, format, domain, size, folded } = p;
+    const { dates, period, partial, settling, labels, colors, values, mark, stacked, share, net, showTotal, format, domain, size, folded } = p;
     const n = dates.length;
 
     const g = useMemo(() => {
@@ -178,7 +180,7 @@ export function ChartPlot(p: PlotProps) {
                             aria-hidden="true"
                             style={{ left: `${((n - 1) / n) * 100}%`, width: `${100 / n}%`, top: `${Math.max(0, Math.min(100, g.hatchTop))}%`, bottom: `${Math.max(0, Math.min(100, g.hatchBottom))}%` }}
                         />
-                        <span className="bb-partial-note">{period === "day" ? "Today so far" : period === "week" ? "Partial week" : "Partial month"}</span>
+                        <span className="bb-partial-note">{settling ? "Still updating" : period === "day" ? "Today so far" : period === "week" ? "Partial week" : "Partial month"}</span>
                     </>
                 )}
                 <ChartHover
@@ -191,6 +193,7 @@ export function ChartPlot(p: PlotProps) {
                     share={share}
                     showTotal={showTotal ?? (stacked && !share)}
                     partial={partial}
+                    settling={settling}
                     folded={folded}
                 />
             </div>

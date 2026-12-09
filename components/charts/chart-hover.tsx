@@ -16,10 +16,11 @@ type Props = {
     share: boolean;
     showTotal: boolean;
     partial: boolean;
+    settling?: boolean;
     folded?: { labels: string[]; values: number[][] };
 };
 
-export function ChartHover({ dates, period, labels, colors, values, format, share, showTotal, partial, folded }: Props) {
+export function ChartHover({ dates, period, labels, colors, values, format, share, showTotal, partial, settling, folded }: Props) {
     const ref = useRef<HTMLDivElement>(null);
     const [idx, setIdx] = useState<number | null>(null);
     const n = dates.length;
@@ -58,7 +59,7 @@ export function ChartHover({ dates, period, labels, colors, values, format, shar
             : [];
         const isLast = idx === n - 1;
         const when = formatDateLabel(dates[idx], period);
-        summary = `${when}${isLast && partial ? " (partial)" : ""}: ` + rows.map(r => `${r.label} ${fmt(r.v ?? 0)}`).join(", ");
+        summary = `${when}${isLast && partial ? (settling ? " (still updating)" : " (partial)") : ""}: ` + rows.map(r => `${r.label} ${fmt(r.v ?? 0)}`).join(", ");
         const right = idx / n > 0.55;
         tip = (
             <div
@@ -67,7 +68,7 @@ export function ChartHover({ dates, period, labels, colors, values, format, shar
             >
                 <div className="bb-tip-h">
                     {when}
-                    {isLast && partial && <span className="bb-tip-partial"> · in progress</span>}
+                    {isLast && partial && <span className="bb-tip-partial"> · {settling ? "still updating" : "in progress"}</span>}
                 </div>
                 {rows.length === 0 && <div className="bb-tip-r"><span>No activity</span></div>}
                 {rows.map(r => (

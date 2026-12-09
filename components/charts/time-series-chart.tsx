@@ -135,6 +135,7 @@ export function TimeSeriesChart({
                 dates={dates}
                 period={period}
                 partial={partial}
+                settling={!!series.settling}
                 labels={labels}
                 colors={keys.map(k => cmap[k])}
                 values={values}

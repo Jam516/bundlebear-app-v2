@@ -12,7 +12,8 @@ export type Series = {
     keys: string[];           // drawn series, in stack order (bottom first)
     values: (number | null)[][]; // values[k][i]
     period: Period;
-    partial: boolean;         // last period still in progress
+    partial: boolean;         // last period still in progress (or still filling)
+    settling?: boolean;       // ...ended by the calendar, but newer data hasn't arrived
     folded?: { keys: string[]; values: number[][] }; // members of "Other", for the tooltip
 };
 
@@ -42,9 +43,21 @@ export function periodEnd(start: string, period: Period): number {
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
 }
 
+/** Ingestion lag: the newest period in the data counts as complete only a
+ *  day after it ends, so a day the pipeline is still filling never reads as a
+ *  drop. Once a newer period arrives, the older one is no longer the newest. */
+export const SETTLE_MS = DAY;
+
 export function isPartial(last: string | undefined, period: Period, now = Date.now()): boolean {
     if (!last) return false;
-    return periodEnd(last, period) > now;
+    return periodEnd(last, period) > now - SETTLE_MS;
+}
+
+/** The newest period has ended by the calendar but may still be filling. */
+export function isSettling(last: string | undefined, period: Period, now = Date.now()): boolean {
+    if (!last) return false;
+    const end = periodEnd(last, period);
+    return end <= now && end > now - SETTLE_MS;
 }
 
 type PivotOptions = {
@@ -130,6 +143,7 @@ function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
     let values = keys.map(col);
     const period = detectPeriod(dates);
     const partial = isPartial(dates[dates.length - 1], period);
+    const settling = isSettling(dates[dates.length - 1], period);
 
     let folded: Series["folded"];
     const max = opts.maxSeries ?? MAX_SERIES;
@@ -178,6 +192,7 @@ function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
         values: order.map(i => intern(values[i].map(round))),
         period,
         partial,
+        settling,
         folded,
     };
 }
