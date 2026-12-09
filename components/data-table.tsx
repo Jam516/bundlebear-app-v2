@@ -21,12 +21,14 @@ interface DataTableProps<TData, TValue> {
     rank?: boolean
     /** What the table covers (window, scope, ranking), shown above it. */
     caption?: string
+    /** Address cells link to this URL prefix (a block explorer). */
+    linkBase?: string
 }
 
 // One table style for every leaderboard: right-aligned tabular numbers, a
 // sticky first column, inline share bars on the main metric, and sideways
 // scrolling inside the card only (never the page).
-export function DataTable<TData, TValue>({ columns, data, entity, rank, caption }: DataTableProps<TData, TValue>) {
+export function DataTable<TData, TValue>({ columns, data, entity, rank, caption, linkBase }: DataTableProps<TData, TValue>) {
     // Leaderboards rank by their main (bar) column, whatever order the API sent.
     const [sorting, setSorting] = React.useState<SortingState>(() => {
         for (const c of columns) {
@@ -56,7 +58,7 @@ export function DataTable<TData, TValue>({ columns, data, entity, rank, caption 
         onSortingChange: setSorting,
         getSortedRowModel: getSortedRowModel(),
         state: { sorting },
-        meta: { max },
+        meta: { max, linkBase },
     })
 
     const showRank = rank ?? (entity || columns.some(c => (c.meta as ColumnMeta | undefined)?.bar))

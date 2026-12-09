@@ -202,13 +202,21 @@ export const quantumsafetopwalletcolumns: ColumnDef<QuantumSafeTopWallet>[] = [
     {
         accessorKey: "ADDRESS",
         header: "Address",
-        cell: ({ row }) => {
+        cell: ({ row, table }) => {
             const a = String(row.getValue("ADDRESS") ?? "")
-            return (
-                <span className="font-mono text-[12.5px]" title={a}>
+            const base = (table.options.meta as { linkBase?: string } | undefined)?.linkBase
+            const body = (
+                <>
                     <span className="bb-n-full">{a}</span>
                     <span className="bb-n-short">{shortAddress(a)}</span>
-                </span>
+                </>
+            )
+            return base && /^0x[0-9a-fA-F]{40}$/.test(a) ? (
+                <a className="bb-link font-mono text-[12.5px]" href={`${base}${a}`} target="_blank" rel="noreferrer" title={`${a} on the block explorer`}>
+                    {body}
+                </a>
+            ) : (
+                <span className="font-mono text-[12.5px]" title={a}>{body}</span>
             )
         },
     },

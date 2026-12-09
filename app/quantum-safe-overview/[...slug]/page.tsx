@@ -12,7 +12,7 @@ import { SiteFooter } from "@/components/footer";
 import { SimplePieChart } from "@/components/simple-pie-chart";
 import { quantumsafebucketcolumns, quantumsafetopwalletcolumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
-import { QUANTUM_CHAINS } from "@/lib/quantum-chains";
+import { QUANTUM_CHAINS, explorerFor } from "@/lib/quantum-chains";
 import { notFound } from "next/navigation";
 
 type tParams = Promise<{ slug: string[] }>;
@@ -94,7 +94,7 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
                     </p>
                 </CardHeader>
                 <CardContent>
-                    <DataTable columns={quantumsafetopwalletcolumns} data={data.top_wallets ?? []} entity={false} rank={false} />
+                    <DataTable columns={quantumsafetopwalletcolumns} data={data.top_wallets ?? []} entity={false} rank={false} linkBase={explorerFor(chain)} />
                 </CardContent>
             </Card>
             <Separator />
