@@ -15,7 +15,7 @@ const OPTIONS: { value: TimeOption; label: string }[] = [
     { value: "month", label: "Monthly" },
 ];
 
-/** Segmented control: plain links, so the next view prefetches and works without JS. */
+/** Segmented control: plain links that work without JS (no prefetch: the daily view is heavy). */
 export function TimeSelect({ defaultTime = "week" }: TimeSelectProps) {
     const pathname = usePathname();
     const segments = pathname.split("/");
@@ -30,6 +30,7 @@ export function TimeSelect({ defaultTime = "week" }: TimeSelectProps) {
                     href={`${pathcore}/${o.value}`}
                     aria-current={active === o.value ? "page" : undefined}
                     scroll={false}
+                    prefetch={false}
                 >
                     {o.label}
                 </Link>
