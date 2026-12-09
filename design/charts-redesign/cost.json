@@ -72,6 +72,12 @@
       "lever": "range",
       "change": "Chart form: dense share charts as 100% areas, single-series rates as lines, live smart accounts as a stacked area, daily series on weekly pages labelled (designer)",
       "date": "2026-12-09"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: 14 must-fixes (table ranks, wrong subtitle, factories series, cross-chart colours, CVD in 7702 stacks, double-count caveats, daily Lighthouse 89)",
+      "date": "2026-12-09"
     }
   ]
 }
