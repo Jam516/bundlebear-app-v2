@@ -6,8 +6,9 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/',
-        destination: '/eip7702-overview/all',
-        permanent: true,
+        destination: '/quantum-safe-overview/all',
+        // Temporary (307) so browsers don't cache it and the homepage can change again later.
+        permanent: false,
       },
       {
         source: '/overview/all',
