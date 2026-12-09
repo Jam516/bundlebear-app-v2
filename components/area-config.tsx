@@ -12,9 +12,9 @@ export const CHAIN_AREAS_7702: BarConfig[] = [
     { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "", stroke: CHAIN_COLORS["ethereum"] ?? "" },
     { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "", stroke: CHAIN_COLORS["base"] ?? "" },
     { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "", stroke: CHAIN_COLORS["bsc"] ?? "" },
-    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "", stroke: CHAIN_COLORS["optimism"] ?? "" },
     { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "", stroke: CHAIN_COLORS["gnosis"] ?? "" },
-    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "", stroke: CHAIN_COLORS["arbitrum"] ?? "" },
-    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "", stroke: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "", stroke: CHAIN_COLORS["optimism"] ?? "" },
     { dataKey: "unichain", fill: CHAIN_COLORS["unichain"] ?? "", stroke: CHAIN_COLORS["unichain"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "", stroke: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "", stroke: CHAIN_COLORS["arbitrum"] ?? "" },
 ];

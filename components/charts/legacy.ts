@@ -22,8 +22,12 @@ export function nounFor(segment?: string) {
     return SEGMENT_NOUNS[segment] ?? segment.toLowerCase().replace(/_name$/, "").replace(/_/g, " ");
 }
 
-export function configKeys(config?: { dataKey: string }[]) {
-    return config && config.length ? config.map(c => c.dataKey) : undefined;
+/** Named keys of a config: only entries with a fixed colour. The rest fold into
+ *  "Other", so an entity never borrows another entity's colour. */
+export function configKeys(config?: { dataKey: string; fill?: string; stroke?: string }[]) {
+    if (!config || !config.length) return undefined;
+    const named = config.filter(c => c.fill || c.stroke).map(c => c.dataKey);
+    return named.length ? named : config.map(c => c.dataKey);
 }
 
 export function configColors(config?: { dataKey: string; fill?: string; stroke?: string }[]) {
@@ -42,6 +46,7 @@ export type AnyRows = Row[] | undefined | null;
  *  Volumes (UserOps, txns, USD) can. */
 export function isAdditive(measure?: string, segment?: string) {
     // Engagement buckets (1 UserOp, 2-10, more than 10) don't overlap, so they add up.
-    if (segment === "CATEGORY") return true;
+    // So do factories: every account is deployed by exactly one.
+    if (segment === "CATEGORY" || segment === "FACTORY_NAME" || segment === "DEPLOYER_NAME") return true;
     return !/ACCOUNT|SENDER|ACTIVE|WALLET|USER(?!OP)|UNIQUE|CONTRACT/i.test(measure ?? "");
 }

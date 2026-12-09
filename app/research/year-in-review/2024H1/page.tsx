@@ -233,8 +233,8 @@ const chainBarConfig = [
     { dataKey: "ETHEREUM", fill: CHAIN_COLORS["ethereum"] ?? "" },
     { dataKey: "BASE", fill: CHAIN_COLORS["base"] ?? "" },
     { dataKey: "OPTIMISM", fill: CHAIN_COLORS["optimism"] ?? "" },
-    { dataKey: "ARBITRUM", fill: CHAIN_COLORS["arbitrum"] ?? "" },
     { dataKey: "POLYGON", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "ARBITRUM", fill: CHAIN_COLORS["arbitrum"] ?? "" },
     { dataKey: "AVALANCHE", fill: CHAIN_COLORS["avalanche"] ?? "" },
 ];
 

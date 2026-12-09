@@ -43,9 +43,9 @@ export const CHAIN_LINES_7702: LineConfig[] = [
     { dataKey: "ethereum", stroke: CHAIN_COLORS["ethereum"] ?? "" },
     { dataKey: "base", stroke: CHAIN_COLORS["base"] ?? "" },
     { dataKey: "bsc", stroke: CHAIN_COLORS["bsc"] ?? "" },
-    { dataKey: "optimism", stroke: CHAIN_COLORS["optimism"] ?? "" },
     { dataKey: "gnosis", stroke: CHAIN_COLORS["gnosis"] ?? "" },
-    { dataKey: "arbitrum", stroke: CHAIN_COLORS["arbitrum"] ?? "" },
-    { dataKey: "polygon", stroke: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "optimism", stroke: CHAIN_COLORS["optimism"] ?? "" },
     { dataKey: "unichain", stroke: CHAIN_COLORS["unichain"] ?? "" },
+    { dataKey: "polygon", stroke: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", stroke: CHAIN_COLORS["arbitrum"] ?? "" },
 ];

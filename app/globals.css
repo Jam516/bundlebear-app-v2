@@ -758,7 +758,7 @@ body {
 }
 
 .bb-stat-scope {
-  margin: 0 0 -4px;
+  margin: 0;
   font-size: 12px;
   color: var(--bb-muted);
 }

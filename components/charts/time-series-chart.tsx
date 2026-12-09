@@ -70,7 +70,7 @@ export function TimeSeriesChart({
     const sub0 = subtitle ?? autoSubtitle({ share, format, segmentNoun, multi, net });
     // Stacked distinct counts: the bar height is a sum, not a count of unique wallets.
     const sub = stacked && !share && !additive && !/counts twice/.test(sub0)
-        ? `${sub0} (a wallet in two ${segmentNoun ? `${segmentNoun}s` : "groups"} counts twice)`
+        ? `${sub0} (a wallet in two ${segmentNoun ? plural(segmentNoun) : "groups"} counts twice)`
         : sub0;
 
     if (n === 0) {
@@ -168,3 +168,5 @@ function legendOrder(keys: string[], stacked: boolean): number[] {
     const grey = idx.filter(j => isGreyKey(keys[j]));
     return [...idx.filter(j => !isGreyKey(keys[j])).reverse(), ...grey];
 }
+
+const plural = (w: string) => (/[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`);

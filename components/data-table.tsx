@@ -90,7 +90,10 @@ export function DataTable<TData, TValue>({ columns, data, entity, rank, caption 
                         (() => {
                             // "Unknown" is not a competitor: no rank, greyed.
                             let rankN = 0
-                            return table.getRowModel().rows.map(row => {
+                            // Unranked rows (Unknown, other) sit at the bottom.
+                            const all = table.getRowModel().rows
+                            const greyOf = (row: (typeof all)[number]) => isGreyKey(String(row.getVisibleCells()[0]?.getValue() ?? ""))
+                            return [...all.filter(r => !greyOf(r)), ...all.filter(greyOf)].map(row => {
                             const grey = isGreyKey(String(row.getVisibleCells()[0]?.getValue() ?? ""))
                             const r = grey ? null : ++rankN
                             return (

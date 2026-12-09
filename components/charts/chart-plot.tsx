@@ -78,7 +78,7 @@ export function ChartPlot(p: PlotProps) {
                     if (ya === yb) continue;
                     // A hairline gap between stacked segments, so neighbouring
                     // colours never touch (separation beyond hue alone).
-                    if (stacked && values.length > 1 && Math.abs(yb - ya) > 12) yb += yb < ya ? sep : -sep;
+                    if (stacked && values.length > 1 && Math.abs(yb - ya) > sep * 1.5) yb += yb < ya ? sep : -sep;
                     d += px < 0 ? `M${i + 0.5}${xy(ya)}v${yb - ya}` : `m${i - px}${xy(ya - py)}v${yb - ya}`;
                     px = i; py = yb;
                 }

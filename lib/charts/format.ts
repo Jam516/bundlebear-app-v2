@@ -48,7 +48,7 @@ export function formatValueFull(value: number, format: ValueFormat): string {
     if (format === "percent") return `${value.toFixed(2)}%`;
     if (format === "usd") {
         const a = Math.abs(value);
-        const s = formatFull(a, a < 100 ? 2 : 0);
+        const s = formatFull(a, 2);
         return (value < 0 ? "−$" : "$") + s;
     }
     return formatFull(value, Number.isInteger(value) ? 0 : 2);

@@ -275,11 +275,11 @@ const chainBarConfig = [
     { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
     { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
     { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "" },
-    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
     { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "" },
-    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
-    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
     { dataKey: "unichain", fill: CHAIN_COLORS["unichain"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
 ];
 
 const actionTypeBarConfig = [

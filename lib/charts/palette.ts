@@ -103,8 +103,9 @@ export function labelFor(key: string): string {
 const [BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED] = PALETTE;
 
 /** Chains keep one colour on every chart. Config order (the stack order) is
- *  ethereum, base, bsc, optimism, gnosis, arbitrum, polygon, worldchain/unichain:
- *  every neighbouring pair is at least 16.8 OKLab ΔE apart under protan and deutan. */
+ *  ethereum, base, bsc, gnosis, optimism, worldchain/unichain, polygon, arbitrum:
+ *  neighbours stay at least 13.6 OKLab ΔE apart under protan and deutan, even
+ *  when a chain is missing. Chains without a colour fold into Other. */
 export const CHAIN_COLORS: Record<string, string> = {
     base: BLUE,
     worldchain: ORANGE,

@@ -1,5 +1,5 @@
 import { getAuthContractData } from "@/app/actions/getAuthContractData";
-import { labelFor } from "@/lib/charts/palette";
+import { labelFor, isGreyKey } from "@/lib/charts/palette";
 import { Metadata } from "next";
 // import { TimeSelect } from "@/components/time-select";
 import {
@@ -52,7 +52,7 @@ export default async function AuthContractPage({ params }: { params: tParams }) 
                 <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">EIP-7702 Authorized Contracts</h2>
             </div>
             <div className="flex justify-center mt-5">
-                <h2 className="text-xl font-bold tracking-tight">{`Top ${data.leaderboard.length} Authorized Contracts`}</h2>
+                <h2 className="text-xl font-bold tracking-tight">{`Top ${data.leaderboard.filter((r: { AUTHORIZED_CONTRACT?: string }) => !isGreyKey(String(r.AUTHORIZED_CONTRACT ?? ""))).length} Authorized Contracts`}</h2>
             </div>
             <div className="bb-table-card">
                 <DataTable columns={authcontractcolumns} data={data.leaderboard} entity={false} />

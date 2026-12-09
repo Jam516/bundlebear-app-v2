@@ -50,7 +50,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
       <div className="flex items-center justify-between">
         <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Metrics</h2>
       </div>
-      <p className="bb-stat-scope">{`${chain === 'all' ? 'All chains (each wallet counted once)' : labelFor(chain)}, to date. Not affected by the period switch.`}</p>
+      <p className="bb-stat-scope">{`${chain === 'all' ? 'All chains' : labelFor(chain)}, to date. Not affected by the period switch.${chain === 'all' ? ' Accounts count each wallet once, even if it is active on several chains.' : ''}`}</p>
       <div className="grid gap-3 grid-cols-2 md:gap-4 md:grid-cols-4">
         <StatCard
           title="Total UserOps"
