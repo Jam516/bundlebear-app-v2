@@ -130,7 +130,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                             asChild
                             className="data-[slot=sidebar-menu-button]:!p-1.5"
                         >
-                            <Link href="/erc4337-overview/all">
+                            <Link href="/">
                                 <img src="/bear.png" className="h-5" alt="BundleBear" />
                                 <span className="text-base font-semibold">BundleBear</span>
                             </Link>
