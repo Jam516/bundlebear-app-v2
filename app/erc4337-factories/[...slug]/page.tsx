@@ -51,7 +51,7 @@ export default async function FactoryPage({ params }: { params: tParams }) {
                 <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Account Factories</h2>
             </div>
             <div className="bb-table-card">
-                <DataTable columns={deployercolumns} data={data.leaderboard} entity={false} caption={`${chain === 'all' ? 'All chains' : labelFor(chain)}. Totals do not change with the period switch.`} />
+                <DataTable columns={deployercolumns} data={data.leaderboard} entity={false} caption={`${chain === 'all' ? 'All chains' : labelFor(chain)}, ranked by accounts deployed. Totals do not change with the period switch.`} />
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">

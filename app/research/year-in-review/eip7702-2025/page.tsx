@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CHAIN_COLORS, TYPE_COLORS } from "@/lib/charts/palette";
 import Link from "next/link";
 import {
     Card,
@@ -101,7 +102,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Hacker vs Non-Hacker Authorized Wallets</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimplePieChart data={hacker_vs_nonhacker} />
+                            <SimplePieChart data={hacker_vs_nonhacker} headline={false} />
                         </CardContent>
                     </Card>
 
@@ -271,27 +272,27 @@ export default function EIP7702YIR2025Page() {
 
 // Chart configurations
 const chainBarConfig = [
-    { dataKey: "bsc", fill: "#F0B90B" },
-    { dataKey: "base", fill: "#0052FF" },
-    { dataKey: "ethereum", fill: "#627EEA" },
-    { dataKey: "polygon", fill: "#8247E5" },
-    { dataKey: "arbitrum", fill: "#28A0F0" },
-    { dataKey: "optimism", fill: "#FF0420" },
-    { dataKey: "unichain", fill: "#FF007A" },
-    { dataKey: "gnosis", fill: "#04795B" },
+    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "unichain", fill: CHAIN_COLORS["unichain"] ?? "" },
 ];
 
 const actionTypeBarConfig = [
-    { dataKey: "eoa txn", fill: "#3B82F6" },
-    { dataKey: "relayed action", fill: "#8B5CF6" },
-    { dataKey: "self-initated txn", fill: "#22C55E" },
-    { dataKey: "erc-4337 userop", fill: "#F59E0B" },
+    { dataKey: "eoa txn", fill: TYPE_COLORS["eoa txn"] ?? "" },
+    { dataKey: "relayed action", fill: TYPE_COLORS["relayed action"] ?? "" },
+    { dataKey: "self-initated txn", fill: TYPE_COLORS["self-initated txn"] ?? "" },
+    { dataKey: "erc-4337 userop", fill: TYPE_COLORS["erc-4337 userop"] ?? "" },
 ];
 
 // Data
 const hacker_vs_nonhacker = [
-    { name: "Hacker", value: 2650916, fill: "#EF4444" },
-    { name: "Non-Hacker", value: 3977905, fill: "#22C55E" },
+    { name: "Hacker", value: 2650916, fill: "#ec4647" },
+    { name: "Non-Hacker", value: 3977905, fill: "#257de0" },
 ];
 
 const top_auth_contracts_all = [

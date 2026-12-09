@@ -34,23 +34,38 @@ export function greyFor(key: string) {
  * Resolve a colour per key: an explicit map first, then the first palette slot
  * no other key in this chart uses. "Unknown"/"Other" are always grey.
  */
-export function resolveColors(keys: string[], explicit: Record<string, string> = {}): Record<string, string> {
+/** Colours already given to entities elsewhere on the page (one per request). */
+export type ColorRegistry = { byKey: Map<string, string>; owner: Map<string, string> };
+
+export function resolveColors(keys: string[], explicit: Record<string, string> = {}, reg?: ColorRegistry): Record<string, string> {
     const out: Record<string, string> = {};
     const used = new Set<string>();
+    const remember = (k: string, c: string) => {
+        if (!reg || c === GREY_OTHER) return;
+        if (!reg.byKey.has(k)) reg.byKey.set(k, c);
+        if (!reg.owner.has(c)) reg.owner.set(c, k);
+    };
+    // A configured chart reserves its colours page-wide, even for keys it
+    // doesn't draw, so an unconfigured entity elsewhere won't borrow them.
+    for (const [k, c] of Object.entries(explicit)) if (c && !isGreyKey(k)) remember(k, c);
     for (const k of keys) {
         if (isGreyKey(k)) out[k] = greyFor(k);
-        else if (explicit[k]) { out[k] = explicit[k]; used.add(explicit[k]); }
+        else if (explicit[k]) { out[k] = explicit[k]; used.add(explicit[k]); remember(k, explicit[k]); }
     }
-    let slot = 0;
     for (const k of keys) {
         if (out[k]) continue;
-        while (slot < PALETTE.length && used.has(PALETTE[slot])) slot++;
+        // Same entity, same colour as elsewhere on the page.
+        const prev = reg?.byKey.get(k);
+        if (prev && !used.has(prev)) { out[k] = prev; used.add(prev); continue; }
+        // Otherwise a free slot no other entity on the page owns, if there is one.
+        const free = PALETTE.filter(c => !used.has(c));
+        const pick = free.find(c => !reg?.owner.has(c) || reg.owner.get(c) === k) ?? free[0];
         if (process.env.NODE_ENV !== "production" && Object.keys(explicit).length) {
-            // A configured chart met a key with no colour: it may borrow another entity's.
-            console.warn(`[charts] no fixed colour for "${k}"; using palette slot ${slot}`);
+            console.warn(`[charts] no fixed colour for "${k}"; using ${pick ?? "grey"}`);
         }
-        out[k] = slot < PALETTE.length ? PALETTE[slot] : GREY_OTHER;
+        out[k] = pick ?? GREY_OTHER;
         used.add(out[k]);
+        remember(k, out[k]);
     }
     return out;
 }
@@ -75,6 +90,7 @@ export const LABELS: Record<string, string> = {
     unlabeled: "Unlabeled",
     other: "Other",
     Other: "Other",
+    "self-initated txn": "self-initiated txn", // API spelling
 };
 
 export function labelFor(key: string): string {
@@ -86,7 +102,9 @@ export function labelFor(key: string): string {
 
 const [BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED] = PALETTE;
 
-/** Chains keep one colour on every chart (stack order follows each config). */
+/** Chains keep one colour on every chart. Config order (the stack order) is
+ *  ethereum, base, bsc, optimism, gnosis, arbitrum, polygon, worldchain/unichain:
+ *  every neighbouring pair is at least 16.8 OKLab ΔE apart under protan and deutan. */
 export const CHAIN_COLORS: Record<string, string> = {
     base: BLUE,
     worldchain: ORANGE,

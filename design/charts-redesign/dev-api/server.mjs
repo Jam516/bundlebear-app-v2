@@ -108,7 +108,8 @@ const routes = {
     }),
     account_deployer: ({ timeframe: tf }) => ({
         leaderboard: Object.entries(FACTORIES).map(([k, s]) => ({ DEPLOYER_NAME: k, NUM_ACCOUNTS: Math.round(5e7 * s) })),
-        accounts_chart: seg("2024-04-01", tf, FACTORIES, "NUM_ACCOUNTS", "DEPLOYER_NAME", 1.5e6),
+        accounts_chart: seg("2024-04-01", tf, FACTORIES, "NUM_ACCOUNTS", "FACTORY_NAME", 1.5e6),
+        deployments_chart: seg("2024-04-01", tf, FACTORIES, "NUM_ACCOUNTS", "DEPLOYER_NAME", 3e5),
     }),
     "erc4337-activation": ({ timeframe: tf }) => ({
         new_users_chain_chart: seg("2025-03-31", tf, CHAINS, "NUM_ACCOUNTS", "CHAIN", 1.3e6),

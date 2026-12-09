@@ -50,6 +50,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
       <div className="flex items-center justify-between">
         <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Metrics</h2>
       </div>
+      <p className="bb-stat-scope">{`${chain === 'all' ? 'All chains (each wallet counted once)' : labelFor(chain)}, to date. Not affected by the period switch.`}</p>
       <div className="grid gap-3 grid-cols-2 md:gap-4 md:grid-cols-4">
         <StatCard
           title="Total UserOps"
@@ -147,7 +148,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
             <CardTitle>{chainlabel + titleparam + " Paymaster Gas Spend"}</CardTitle>
           </CardHeader>
           <CardContent>
-            {chain != 'all' ? <SimpleBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} usd={true} /> : <UnifiedBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} subtitle="Net on-chain bundler revenue (fees received minus gas paid), USD, by chain" />}
+            {chain != 'all' ? <SimpleBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} usd={true} subtitle="Gas paid by paymasters, USD" /> : <UnifiedBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} subtitle="Gas paid by paymasters, USD, by chain" />}
           </CardContent>
         </Card>
       </div>

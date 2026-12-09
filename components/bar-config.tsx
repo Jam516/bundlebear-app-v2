@@ -50,18 +50,18 @@ export const PAYMASTER_TYPE_BARS: BarConfig[] = [
 ];
 
 export const CHAIN_BARS: BarConfig[] = [
+    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
     { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
-    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
-    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
-    { dataKey: "worldchain", fill: CHAIN_COLORS["worldchain"] ?? "" },
+    { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "" },
     { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "worldchain", fill: CHAIN_COLORS["worldchain"] ?? "" },
     { dataKey: "arbitrum_nova", fill: CHAIN_COLORS["arbitrum_nova"] ?? "" },
     { dataKey: "celo", fill: CHAIN_COLORS["celo"] ?? "" },
     { dataKey: "avalanche", fill: CHAIN_COLORS["avalanche"] ?? "" },
-    { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "" },
     { dataKey: "linea", fill: CHAIN_COLORS["linea"] ?? "" },
-    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
-    { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "" },
 ];
 
 export const ENGAGEMENT_BARS: BarConfig[] = [
@@ -92,13 +92,13 @@ export const FACTORY_BARS: BarConfig[] = [
 
 export const CHAIN_BARS_7702: BarConfig[] = [
     { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
-    { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "" },
     { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "" },
     { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
-    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
-    { dataKey: "unichain", fill: CHAIN_COLORS["unichain"] ?? "" },
-    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
     { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "unichain", fill: CHAIN_COLORS["unichain"] ?? "" },
 ];
 
 export const TXN_TYPE_BARS_7702: BarConfig[] = [

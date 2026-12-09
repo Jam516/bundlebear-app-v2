@@ -3,9 +3,13 @@
 // marks (server-side rendered, so the chart is in the HTML before any JS) and
 // adds the hover layer.
 
+import { cache } from "react";
 import { ChartPlot } from "./chart-plot";
 import { formatPeriodSpan, formatValueShort, parseDay, type ValueFormat } from "@/lib/charts/format";
-import { labelFor, resolveColors, isGreyKey, ACCENT } from "@/lib/charts/palette";
+import { labelFor, resolveColors, isGreyKey, ACCENT, type ColorRegistry } from "@/lib/charts/palette";
+
+// One colour per entity across every chart on a page.
+const pageColors = cache((): ColorRegistry => ({ byKey: new Map(), owner: new Map() }));
 import { periodEnd, type Series } from "@/lib/charts/series";
 
 export type Mark = "bar" | "line" | "area";
@@ -48,7 +52,7 @@ export function TimeSeriesChart({
     const { dates, keys, values, period, partial } = series;
     const n = dates.length;
     const multi = keys.length > 1 || (keys.length === 1 && keys[0] !== "__value");
-    const cmap = multi ? resolveColors(keys, colors) : { [keys[0]]: (colors && Object.values(colors)[0]) || ACCENT };
+    const cmap = multi ? resolveColors(keys, colors, pageColors()) : { [keys[0]]: (colors && Object.values(colors)[0]) || ACCENT };
     const labels = keys.map(k => (k === "__value" ? "Value" : labelFor(k)));
     const share = stack === "share";
     const stacked = stack !== "none" && multi;
@@ -63,7 +67,11 @@ export function TimeSeriesChart({
                 : mark === "bar" && n > 180 && !signed ? "area"
                     : mark;
     const net = stacked && !share && signed && additive;
-    const sub = subtitle ?? autoSubtitle({ share, format, segmentNoun, multi, net });
+    const sub0 = subtitle ?? autoSubtitle({ share, format, segmentNoun, multi, net });
+    // Stacked distinct counts: the bar height is a sum, not a count of unique wallets.
+    const sub = stacked && !share && !additive && !/counts twice/.test(sub0)
+        ? `${sub0} (a wallet in two ${segmentNoun ? `${segmentNoun}s` : "groups"} counts twice)`
+        : sub0;
 
     if (n === 0) {
         return (

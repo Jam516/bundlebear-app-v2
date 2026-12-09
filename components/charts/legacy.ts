@@ -40,6 +40,8 @@ export type AnyRows = Row[] | undefined | null;
 /** Counts of distinct things (accounts, senders, users, contracts) can't be
  *  summed across chains or apps: the same wallet would count more than once.
  *  Volumes (UserOps, txns, USD) can. */
-export function isAdditive(measure?: string) {
+export function isAdditive(measure?: string, segment?: string) {
+    // Engagement buckets (1 UserOp, 2-10, more than 10) don't overlap, so they add up.
+    if (segment === "CATEGORY") return true;
     return !/ACCOUNT|SENDER|ACTIVE|WALLET|USER(?!OP)|UNIQUE|CONTRACT/i.test(measure ?? "");
 }

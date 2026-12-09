@@ -31,7 +31,7 @@ export function SiteFooter() {
                             target="_blank"
                             rel="noreferrer"
                         >
-                            <img src="/allium-logo.png" className="h-4" alt="Allium" />
+                            <img src="/allium-logo.png" className="h-4 w-auto" alt="Allium" loading="lazy" decoding="async" />
                         </a>
                     </div>
                 </div>
@@ -42,21 +42,21 @@ export function SiteFooter() {
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src="/pimlico-logo.png" className="h-5" alt="Pimlico" />
+                        <img src="/pimlico-logo.png" className="h-5 w-auto" alt="Pimlico" loading="lazy" decoding="async" />
                     </a>
                     <a
                         href="https://www.biconomy.io/"
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src="/biconomy-logo.png" className="h-5" alt="Biconomy" />
+                        <img src="/biconomy-logo.png" className="h-5 w-auto" alt="Biconomy" loading="lazy" decoding="async" />
                     </a>
                     {/* <a
                         href="https://twitter.com/0xKofi"
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src="/ethereum-foundation-logo.png" className="h-5" alt="BundleBear" />
+                        <img src="/ethereum-foundation-logo.png" className="h-5 w-auto" alt="BundleBear" loading="lazy" decoding="async" />
                     </a> */}
                 </div>
             </div>
@@ -89,7 +89,7 @@ export function SiteFooter() {
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src="/allium-logo.png" className="h-5" alt="Allium" />
+                        <img src="/allium-logo.png" className="h-5 w-auto" alt="Allium" loading="lazy" decoding="async" />
                     </a>
                 </div>
                 <div className=" flex flex-row gap-3 text-center text-sm text-muted-foreground">
@@ -99,21 +99,21 @@ export function SiteFooter() {
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src="/pimlico-logo.png" className="h-5" alt="Pimlico" />
+                        <img src="/pimlico-logo.png" className="h-5 w-auto" alt="Pimlico" loading="lazy" decoding="async" />
                     </a>
                     <a
                         href="https://www.biconomy.io/"
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src="/biconomy-logo.png" className="h-5" alt="Biconomy" />
+                        <img src="/biconomy-logo.png" className="h-5 w-auto" alt="Biconomy" loading="lazy" decoding="async" />
                     </a>
                     {/* <a
                         href="https://twitter.com/0xKofi"
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src="/ethereum-foundation-logo.png" className="h-5" alt="BundleBear" />
+                        <img src="/ethereum-foundation-logo.png" className="h-5 w-auto" alt="BundleBear" loading="lazy" decoding="async" />
                     </a> */}
                 </div>
             </div>

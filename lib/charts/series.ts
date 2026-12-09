@@ -91,7 +91,10 @@ function intern<T extends string | number | null>(arr: T[]): T[] {
     return arr;
 }
 
-const round = (v: number | null) => (v === null ? null : Number.isInteger(v) ? v : Number(v.toPrecision(6)));
+// Cents for anything of 1 or more (USD to the cent); 6 significant figures for
+// small fractions such as 0.025047%.
+const round = (v: number | null) =>
+    v === null ? null : Number.isInteger(v) ? v : Math.abs(v) >= 1 ? Math.round(v * 100) / 100 : Number(v.toPrecision(6));
 const isOtherKey = (k: string) => /^others?$/i.test(k);
 
 function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
@@ -104,7 +107,11 @@ function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
         const rawDate = r[x];
         if (rawDate === undefined || rawDate === null) continue;
         const d = dayKey(rawDate as string);
-        const seg = opts.segment ? String(r[opts.segment]) : "__value";
+        const rawSeg = opts.segment ? r[opts.segment] : "__value";
+        // A row without the segment field can't be attributed: skip it rather
+        // than draw a series called "undefined".
+        if (rawSeg === undefined || rawSeg === null) continue;
+        const seg = String(rawSeg);
         const v = toNumber(r[opts.y]);
         if (v === null) continue;
         if (!byDate.has(d)) byDate.set(d, new Map());
@@ -129,7 +136,15 @@ function pivotRaw(rows: Row[] | undefined | null, opts: PivotOptions): Series {
     // Forced into Other: segments outside the config list, and an API segment
     // literally called "Other" (so there is only ever one Other).
     const forced = new Set(keys.filter(k => (named && !named.includes(k)) || isOtherKey(k)));
-    if (keys.length > max || forced.size) {
+    if (opts.unlisted === "drop" && keys.length > max) {
+        // Lines of distinct counts: show the top entities, never an "Other" sum.
+        const end = partial ? dates.length - 1 : dates.length;
+        const start = Math.max(0, end - 12);
+        const score = (vals: (number | null)[]) => vals.slice(start, end).reduce<number>((a, v) => a + Math.abs(v ?? 0), 0);
+        const keep = new Set(keys.map((k, i) => ({ k, s: score(values[i]) })).sort((a, b) => b.s - a.s).slice(0, max).map(r => r.k));
+        values = values.filter((_, i) => keep.has(keys[i]));
+        keys = keys.filter(k => keep.has(k));
+    } else if (keys.length > max || forced.size) {
         // Rank by volume over the most recent 12 full periods, so the chart shows
         // who matters now. Grey keys (Unknown) stay visible if they rank.
         const end = partial ? dates.length - 1 : dates.length;

@@ -756,3 +756,9 @@ body {
     opacity: 0.6;
   }
 }
+
+.bb-stat-scope {
+  margin: 0 0 -4px;
+  font-size: 12px;
+  color: var(--bb-muted);
+}

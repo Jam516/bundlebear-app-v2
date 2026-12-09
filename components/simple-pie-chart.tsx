@@ -3,7 +3,7 @@
 // Server-rendered; no client JS.
 
 import { formatValueFull, formatValueShort } from "@/lib/charts/format";
-import { resolveColors } from "@/lib/charts/palette";
+import { resolveColors, ACCENT, GREY_UNKNOWN } from "@/lib/charts/palette";
 
 interface PieChartData {
     name: string;
@@ -17,12 +17,18 @@ interface SimplePieChartProps {
     height?: number;
     valueType?: "wallets" | "usd";
     subtitle?: string;
+    /** Show the total above the bar (off on research posts). */
+    headline?: boolean;
+    /** The one part the chart is about: accent colour, the rest grey. */
+    highlight?: string;
 }
 
-export function SimplePieChart({ data, valueType = "wallets", subtitle }: SimplePieChartProps) {
+export function SimplePieChart({ data, valueType = "wallets", subtitle, headline = true, highlight }: SimplePieChartProps) {
     const rows = data.map(d => ({ ...d, value: Number(d.value) || 0 })).filter(d => d.value > 0);
     const total = rows.reduce((a, d) => a + d.value, 0);
-    const colors = resolveColors(rows.map(r => r.name));
+    const colors = highlight
+        ? Object.fromEntries(rows.map(r => [r.name, r.name === highlight ? ACCENT : GREY_UNKNOWN]))
+        : resolveColors(rows.map(r => r.name));
     const ranked = [...rows].sort((a, b) => b.value - a.value);
     const fmt = valueType === "usd" ? "usd" : "number";
     const sub = subtitle ?? (valueType === "usd" ? "Share of total balance, USD" : "Share of total wallets");
@@ -30,10 +36,21 @@ export function SimplePieChart({ data, valueType = "wallets", subtitle }: Simple
     return (
         <figure className="bb-chart" aria-label={`${sub}. ${ranked.map(r => `${r.name} ${((r.value / total) * 100).toFixed(1)}%`).join(", ")}.`}>
             <p className="bb-sub">{sub}</p>
-            <div className="bb-head">
-                <span className="bb-big">{formatValueShort(total, fmt)}</span>
-                <span className="bb-when">total</span>
-            </div>
+            {headline && (
+                <div className="bb-head">
+                    {highlight && rows.some(r => r.name === highlight) ? (
+                        <>
+                            <span className="bb-big">{total ? ((rows.find(r => r.name === highlight)!.value / total) * 100).toFixed(1) : "0.0"}%</span>
+                            <span className="bb-when">{highlight}, of {formatValueShort(total, fmt)} total</span>
+                        </>
+                    ) : (
+                        <>
+                            <span className="bb-big">{formatValueShort(total, fmt)}</span>
+                            <span className="bb-when">total</span>
+                        </>
+                    )}
+                </div>
+            )}
             <div className="bb-propbar" aria-hidden="true">
                 {rows.map(r => (
                     <span key={r.name} style={{ width: `${(r.value / total) * 100}%`, background: colors[r.name] }} />

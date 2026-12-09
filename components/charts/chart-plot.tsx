@@ -57,6 +57,7 @@ export function ChartPlot(p: PlotProps) {
         const last = partial ? n - 1 : n; // the partial period is a hatched overlay
         const shareOf = (k: number, i: number) => (totals[i] ? (Math.max(0, values[k][i] ?? 0) / totals[i]) * 100 : 0);
         const paths: string[] = [];
+        const sep = Math.round(H / (size === "lg" ? 300 : 250)); // ≈1 px in SVG units
 
         if (mark === "bar") {
             // Each bar is a vertical stroke: "m dx dy v h", relative to the end of
@@ -72,8 +73,12 @@ export function ChartPlot(p: PlotProps) {
                     if (stacked && v > 0) { a = pos[i]; b = pos[i] + v; pos[i] = b; }
                     else if (stacked) { a = neg[i]; b = neg[i] + v; neg[i] = b; }
                     else { a = 0; b = v; }
-                    const ya = Y(a), yb = Y(b);
+                    const ya = Y(a);
+                    let yb = Y(b);
                     if (ya === yb) continue;
+                    // A hairline gap between stacked segments, so neighbouring
+                    // colours never touch (separation beyond hue alone).
+                    if (stacked && values.length > 1 && Math.abs(yb - ya) > 12) yb += yb < ya ? sep : -sep;
                     d += px < 0 ? `M${i + 0.5}${xy(ya)}v${yb - ya}` : `m${i - px}${xy(ya - py)}v${yb - ya}`;
                     px = i; py = yb;
                 }
@@ -134,7 +139,7 @@ export function ChartPlot(p: PlotProps) {
             bottom = 100 - pctY(Math.max(y0, loV));
         }
         return { ticks, y0, y1, paths, netPath, hatchTop: top, hatchBottom: bottom };
-    }, [dates, values, n, share, stacked, domain, partial, mark, net]);
+    }, [dates, values, n, share, stacked, domain, partial, mark, net, size]);
 
     const xt = useMemo(() => xTicks(dates, period), [dates, period]);
     const gap = n <= 40 ? 0.24 : n <= 90 ? 0.18 : 0.12;
@@ -145,7 +150,7 @@ export function ChartPlot(p: PlotProps) {
         <div className={`bb-plot bb-plot-${size}`}>
             <div className="bb-yaxis" aria-hidden="true">
                 {g.ticks.map(t => (
-                    <span key={t} style={{ top: pct(t) }}>{share ? `${t}%` : formatValueShort(t, format)}</span>
+                    <span key={t} style={{ top: pct(t) }}>{share ? `${t}%` : format === "percent" ? pctTick(t, g.ticks) : formatValueShort(t, format)}</span>
                 ))}
             </div>
             <div className="bb-area">
@@ -157,7 +162,7 @@ export function ChartPlot(p: PlotProps) {
                         mark === "bar" ? (
                             <path key={k} d={d} stroke={colors[k]} strokeWidth={r(1 - gap)} fill="none" />
                         ) : mark === "area" && (stacked || values.length === 1) ? (
-                            <path key={k} d={d} fill={colors[k]} />
+                            <path key={k} d={d} fill={colors[k]} stroke={values.length > 1 ? "#fff" : "none"} strokeWidth={values.length > 1 ? 1 : 0} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
                         ) : (
                             <path key={k} d={d} fill="none" stroke={colors[k]} strokeWidth={lineW} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                         )
@@ -235,4 +240,13 @@ function xTicks(dates: string[], period: Period) {
         count++;
     }
     return out;
+}
+
+/** Percent ticks with as many decimals as the step needs, so no two read alike. */
+function pctTick(t: number, ticks: number[]): string {
+    const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1;
+    const dec = Math.max(0, Math.min(6, Math.ceil(-Math.log10(step) - 1e-9)));
+    const x = step * 10 ** dec;
+    const d = Math.abs(x - Math.round(x)) < 1e-6 ? dec : dec + 1;
+    return `${t.toFixed(Math.min(6, d)).replace(/\.0+$/, "")}%`;
 }

@@ -54,7 +54,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                 <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Paymasters</h2>
             </div>
             <div className="bb-table-card">
-                <DataTable columns={paymastercolumns} data={data.leaderboard} entity={false} caption={`All-time totals, ${chain === 'all' ? 'all chains' : labelFor(chain)}, ranked by gas spend. Not affected by the period switch.`} />
+                <DataTable columns={paymastercolumns} data={data.leaderboard} entity={false} caption={`All-time totals, ${chain === 'all' ? 'all chains' : labelFor(chain)}, ranked by UserOps served. Not affected by the period switch.`} />
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">

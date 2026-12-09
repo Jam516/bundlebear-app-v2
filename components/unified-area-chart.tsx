@@ -27,7 +27,7 @@ export function UnifiedAreaChart({ data, xaxis, yaxis, segment, usd = false, isP
             format={usd ? "usd" : "number"}
             colors={configColors(areaConfig)}
             segmentNoun={nounFor(segment)}
-            subtitle={subtitle} headline={headline} additive={isAdditive(yaxis)}
+            subtitle={subtitle} headline={headline} additive={isAdditive(yaxis, segment)}
         />
     );
 }

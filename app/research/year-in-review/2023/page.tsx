@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CHAIN_COLORS } from "@/lib/charts/palette";
 import Link from "next/link";
 import {
     Card,
@@ -236,11 +237,11 @@ export default function YIR2023Page() {
 
 // Chart configuration for chains
 const chainBarConfig = [
-    { dataKey: "ethereum", fill: "#627EEA" },
-    { dataKey: "polygon", fill: "#8247E5" },
-    { dataKey: "arbitrum", fill: "#28A0F0" },
-    { dataKey: "optimism", fill: "#FF0420" },
-    { dataKey: "base", fill: "#0052FF" },
+    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
 ];
 
 // Data

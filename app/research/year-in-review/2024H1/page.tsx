@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CHAIN_COLORS, ORDINAL_BLUES } from "@/lib/charts/palette";
 import Link from "next/link";
 import {
     Card,
@@ -223,18 +224,18 @@ export default function YIR2024H1Page() {
 
 // Chart configurations
 const categoryBarConfig = [
-    { dataKey: "01 UserOp", fill: "#90C2E7" },
-    { dataKey: "02-10 UserOps", fill: "#4A90A4" },
-    { dataKey: "More than 10 UserOps", fill: "#1E5F74" },
+    { dataKey: "01 UserOp", fill: ORDINAL_BLUES[0] },
+    { dataKey: "02-10 UserOps", fill: ORDINAL_BLUES[1] },
+    { dataKey: "More than 10 UserOps", fill: ORDINAL_BLUES[2] },
 ];
 
 const chainBarConfig = [
-    { dataKey: "ETHEREUM", fill: "#627EEA" },
-    { dataKey: "POLYGON", fill: "#8247E5" },
-    { dataKey: "ARBITRUM", fill: "#28A0F0" },
-    { dataKey: "OPTIMISM", fill: "#FF0420" },
-    { dataKey: "BASE", fill: "#0052FF" },
-    { dataKey: "AVALANCHE", fill: "#E84142" },
+    { dataKey: "ETHEREUM", fill: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "BASE", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "OPTIMISM", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "ARBITRUM", fill: CHAIN_COLORS["arbitrum"] ?? "" },
+    { dataKey: "POLYGON", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "AVALANCHE", fill: CHAIN_COLORS["avalanche"] ?? "" },
 ];
 
 // Data

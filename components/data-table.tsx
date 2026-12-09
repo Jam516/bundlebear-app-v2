@@ -27,7 +27,15 @@ interface DataTableProps<TData, TValue> {
 // sticky first column, inline share bars on the main metric, and sideways
 // scrolling inside the card only (never the page).
 export function DataTable<TData, TValue>({ columns, data, entity, rank, caption }: DataTableProps<TData, TValue>) {
-    const [sorting, setSorting] = React.useState<SortingState>([])
+    // Leaderboards rank by their main (bar) column, whatever order the API sent.
+    const [sorting, setSorting] = React.useState<SortingState>(() => {
+        for (const c of columns) {
+            const meta = c.meta as ColumnMeta | undefined
+            const key = (c as { accessorKey?: string }).accessorKey
+            if (meta?.bar && key && c.enableSorting !== false) return [{ id: key, desc: true }]
+        }
+        return []
+    })
 
     const max = React.useMemo(() => {
         const out: Record<string, number> = {}

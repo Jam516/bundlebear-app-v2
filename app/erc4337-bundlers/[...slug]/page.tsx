@@ -54,7 +54,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                 <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Bundlers</h2>
             </div>
             <div className="bb-table-card">
-                <DataTable columns={bundlercolumns} data={data.leaderboard} entity={false} caption={`All-time totals, ${chain === 'all' ? 'all chains' : labelFor(chain)}. Not affected by the period switch.`} />
+                <DataTable columns={bundlercolumns} data={data.leaderboard} entity={false} caption={`All-time totals, ${chain === 'all' ? 'all chains' : labelFor(chain)}, ranked by UserOps bundled. Not affected by the period switch.`} />
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">

@@ -69,10 +69,10 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Quantum Safe Wallet Balances</CardTitle>
+                        <CardTitle>Wallet Balances by Quantum Exposure</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <SimplePieChart data={pieData} valueType="usd" />
+                        <SimplePieChart data={pieData} valueType="usd" highlight="Bunker" subtitle="Share of total balance, USD. Bunker: wallets that never revealed a public key on any chain covered" />
                     </CardContent>
                 </Card>
                 <Card>

@@ -27,7 +27,7 @@ export function UnifiedBarChart({ data, xaxis, yaxis, segment, usd = false, isPe
             format={usd ? "usd" : "number"}
             colors={configColors(barConfig)}
             segmentNoun={nounFor(segment)}
-            subtitle={subtitle} headline={headline} additive={isAdditive(yaxis)}
+            subtitle={subtitle} headline={headline} additive={isAdditive(yaxis, segment)}
         />
     );
 }

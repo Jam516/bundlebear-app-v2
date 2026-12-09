@@ -67,6 +67,7 @@ function num<T>(key: keyof T & string, label: string, kind: NumKind = "number", 
     return {
         accessorKey: key,
         meta: { numeric: true, bar: opts.bar } satisfies ColumnMeta,
+        enableSorting: opts.sortable !== false,
         sortingFn: (a, b, id) => Number(a.getValue(id) ?? 0) - Number(b.getValue(id) ?? 0),
         header: opts.sortable === false ? label : ({ column }) => <SortHeader column={column} label={label} />,
         cell: ctx => <NumberCell ctx={ctx} kind={kind} />,

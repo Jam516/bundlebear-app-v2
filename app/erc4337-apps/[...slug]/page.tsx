@@ -51,7 +51,7 @@ export default async function AppPage({ params }: { params: tParams }) {
                 <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Apps</h2>
             </div>
             <div className="bb-table-card">
-                <DataTable columns={appcolumns} data={data.leaderboard} entity={false} caption={`${chain === 'all' ? 'All chains' : labelFor(chain)}. Totals do not change with the period switch.`} />
+                <DataTable columns={appcolumns} data={data.leaderboard} entity={false} caption={`${chain === 'all' ? 'All chains' : labelFor(chain)}, ranked by users. Totals do not change with the period switch.`} />
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
