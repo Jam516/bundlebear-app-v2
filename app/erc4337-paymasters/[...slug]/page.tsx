@@ -48,11 +48,11 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
     const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">ERC-4337 Paymasters</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Paymasters</h2>
             </div>
-            <div className="flex justify-center">
+            <div className="bb-table-card">
                 <DataTable columns={paymastercolumns} data={data.leaderboard} entity={false} />
             </div>
             <TimeSelect />
@@ -61,7 +61,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOps Served"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"PAYMASTER_NAME"} barConfig={PAYMASTER_BARS} />
                     </CardContent>
                 </Card>
@@ -69,7 +69,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOp Marketshare"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"PAYMASTER_NAME"} barConfig={PAYMASTER_BARS} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -79,7 +79,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Paymaster Spend"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.spend_chart} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"PAYMASTER_NAME"} barConfig={PAYMASTER_BARS} usd={true} />
                     </CardContent>
                 </Card>
@@ -87,7 +87,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Paymaster Spend Market Share"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.spend_chart} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"PAYMASTER_NAME"} barConfig={PAYMASTER_BARS} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -97,7 +97,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Sponsored vs ERC20 Paymaster Volume"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.spend_type_chart} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"PAYMASTER_TYPE"} barConfig={PAYMASTER_TYPE_BARS} usd={true} />
                     </CardContent>
                 </Card>
@@ -105,7 +105,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Sponsored vs ERC20 Paymaster Volume Marketshare"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.spend_type_chart} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"PAYMASTER_TYPE"} barConfig={PAYMASTER_TYPE_BARS} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -115,7 +115,7 @@ export default async function PaymasterPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedLineChart data={data.accounts_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"PAYMASTER_NAME"} lineConfig={PAYMASTER_LINES} />
                     </CardContent>
                 </Card>

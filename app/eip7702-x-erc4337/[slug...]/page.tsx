@@ -51,9 +51,9 @@ export default async function OverlapPage({ params }: { params: tParams }) {
     }));
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">EIP-7702 X ERC-4337</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">EIP-7702 X ERC-4337</h2>
             </div>
     
             <p className="text-muted-foreground text-m">This page tracks the ERC-4337 activity of EIP-7702 Accounts</p>
@@ -64,7 +64,7 @@ export default async function OverlapPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active 7702X4337 Accounts by Authorized Contract"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChartAuth data={data.eip7702_x_erc4337_accounts} />
                     </CardContent>
                 </Card>
@@ -72,7 +72,7 @@ export default async function OverlapPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active 7702X4337 UserOps by Authorized Contract"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChartAuthOps data={data.eip7702_x_erc4337_userops} />
                     </CardContent>
                 </Card>
@@ -82,7 +82,7 @@ export default async function OverlapPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Share of ERC-4337 UserOps from 7702 Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <SimpleLineChart
                             data={data.eip7702_x_erc4337_userops_pct}
                             xaxis={"DATE"}
@@ -96,7 +96,7 @@ export default async function OverlapPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Share of ERC-4337 Gas Cost from 7702 Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <SimpleLineChart
                             data={data.eip7702_x_erc4337_userops_gascost_pct}
                             xaxis={"DATE"}
@@ -112,7 +112,7 @@ export default async function OverlapPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Share of 7702 Actions that are ERC-4337 UserOps"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <SimpleLineChart
                             data={data.eip7702_x_erc4337_actions_pct}
                             xaxis={"DATE"}
@@ -126,7 +126,7 @@ export default async function OverlapPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " 7702 x 4337 UserOps by App"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChart2 data={appUseropsData} />
                     </CardContent>
                 </Card>

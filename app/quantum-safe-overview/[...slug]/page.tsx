@@ -57,9 +57,9 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
     }));
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">Quantum Safe Wallets</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Quantum Safe Wallets</h2>
             </div>
             <p className="text-muted-foreground text-m">
                 {chain === 'all'
@@ -94,7 +94,7 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
                     </p>
                 </CardHeader>
                 <CardContent>
-                    <DataTable columns={quantumsafetopwalletcolumns} data={data.top_wallets ?? []} entity={false} />
+                    <DataTable columns={quantumsafetopwalletcolumns} data={data.top_wallets ?? []} entity={false} rank={false} />
                 </CardContent>
             </Card>
             <Separator />

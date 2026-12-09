@@ -48,11 +48,11 @@ export default async function BundlerPage({ params }: { params: tParams }) {
     const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">ERC-4337 Bundlers</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Bundlers</h2>
             </div>
-            <div className="flex justify-center">
+            <div className="bb-table-card">
                 <DataTable columns={bundlercolumns} data={data.leaderboard} entity={false} />
             </div>
             <TimeSelect />
@@ -61,7 +61,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOps Bundled"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} />
                     </CardContent>
                 </Card>
@@ -69,7 +69,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOp Marketshare"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -79,7 +79,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " OnChain Revenue"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.revenue_chart} xaxis={"DATE"} yaxis={"REVENUE"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} usd={true} />
                     </CardContent>
                 </Card>
@@ -87,7 +87,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedLineChart data={data.accounts_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"BUNDLER_NAME"} lineConfig={BUNDLER_LINES} />
                     </CardContent>
                 </Card>
@@ -97,7 +97,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Bundle Txns Failed due to Frontrunning"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.frontrun_chart} xaxis={"DATE"} yaxis={"NUM_BUNDLES"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} />
                     </CardContent>
                 </Card>
@@ -105,7 +105,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " % Bundle Txns Frontran"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <MultiopBarChart data={data.frontrun_pct_chart} xaxis={"DATE"} yaxis={"PCT_FRONTRUN"} />
                     </CardContent>
                 </Card>
@@ -115,7 +115,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + " Multi-UserOp Bundles " + titleparam + " % Share"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <MultiopBarChart data={data.multi_userop_chart} xaxis={"DATE"} yaxis={"PCT_MULTI_USEROP"} />
                     </CardContent>
                 </Card>
@@ -123,7 +123,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOp Marketshare"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <BundlerBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"BUNDLER_NAME"} isPercentage={true} />
                     </CardContent>
                 </Card> */}

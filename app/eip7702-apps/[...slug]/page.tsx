@@ -42,9 +42,9 @@ export default async function AppPage({ params }: { params: tParams }) {
     const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">EIP-7702 App Usage</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">EIP-7702 App Usage</h2>
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1">
@@ -52,7 +52,7 @@ export default async function AppPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active Accounts (Excluding Hacked Wallets)"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChart data={data.noncrime_usage_chart} />
                     </CardContent>
                 </Card>
@@ -62,7 +62,7 @@ export default async function AppPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Account Market Share (Excluding Hacked Wallets)"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChart data={data.noncrime_usage_chart} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -72,7 +72,7 @@ export default async function AppPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChart data={data.usage_chart} />
                     </CardContent>
                 </Card>
@@ -82,7 +82,7 @@ export default async function AppPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Account Market Share"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChart data={data.usage_chart} isPercentage={true} />
                     </CardContent>
                 </Card>

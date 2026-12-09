@@ -1,0 +1,38 @@
+// Shared helpers for the chart wrappers that keep the old component names and
+// props, so every page and research post moves to the new kit unchanged.
+import type { Row } from "@/lib/charts/series";
+
+export const SEGMENT_NOUNS: Record<string, string> = {
+    CHAIN: "chain",
+    BUNDLER_NAME: "bundler",
+    PAYMASTER_NAME: "paymaster",
+    PAYMASTER_TYPE: "type",
+    FACTORY_NAME: "factory",
+    DEPLOYER_NAME: "factory",
+    CATEGORY: "UserOps made",
+    PROJECT: "app",
+    PROVIDER: "provider",
+    AUTHORIZED_CONTRACT: "contract",
+    TYPE: "type",
+    TXN_TYPE: "type",
+};
+
+export function nounFor(segment?: string) {
+    if (!segment) return undefined;
+    return SEGMENT_NOUNS[segment] ?? segment.toLowerCase().replace(/_name$/, "").replace(/_/g, " ");
+}
+
+export function configKeys(config?: { dataKey: string }[]) {
+    return config && config.length ? config.map(c => c.dataKey) : undefined;
+}
+
+export function configColors(config?: { dataKey: string; fill?: string; stroke?: string }[]) {
+    const out: Record<string, string> = {};
+    for (const c of config ?? []) {
+        const col = c.fill || c.stroke;
+        if (col) out[c.dataKey] = col;
+    }
+    return out;
+}
+
+export type AnyRows = Row[] | undefined | null;

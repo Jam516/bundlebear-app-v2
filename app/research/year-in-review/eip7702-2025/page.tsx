@@ -64,7 +64,7 @@ export default function EIP7702YIR2025Page() {
                 {/* Section 1: Authorized Contracts */}
                 <div id="section1" className="flex flex-row gap-2 items-center">
                     <Shield />
-                    <h2 className="text-3xl font-bold tracking-tight">Authorized Contracts</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Authorized Contracts</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -123,7 +123,7 @@ export default function EIP7702YIR2025Page() {
                 {/* Section 2: User Activity */}
                 <div id="section2" className="flex flex-row gap-2 items-center pt-7">
                     <Users />
-                    <h2 className="text-3xl font-bold tracking-tight">User Activity</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">User Activity</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -210,7 +210,7 @@ export default function EIP7702YIR2025Page() {
                 {/* Section 3: 7702 x 4337 */}
                 <div id="section3" className="flex flex-row gap-2 items-center pt-7">
                     <Zap />
-                    <h2 className="text-3xl font-bold tracking-tight">7702 x 4337</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">7702 x 4337</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">

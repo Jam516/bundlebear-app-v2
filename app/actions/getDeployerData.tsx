@@ -1,4 +1,4 @@
-import { API_REVALIDATE_SECONDS } from "@/lib/cache";
+import { API_REVALIDATE_SECONDS, API_BASE } from "@/lib/cache";
 
 interface DeployerDataParams {
     chain: string;
@@ -12,7 +12,7 @@ interface DeployerData {
 }
 
 export async function getDeployerData({ chain, timeframe }: DeployerDataParams): Promise<DeployerData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/account_deployer?chain=${chain}&timeframe=${timeframe}`, {
+    const response = await fetch(`${API_BASE}/account_deployer?chain=${chain}&timeframe=${timeframe}`, {
         next: { revalidate: API_REVALIDATE_SECONDS },
         headers: {
             'X-API-Password': process.env.API_PASSWORD || ''

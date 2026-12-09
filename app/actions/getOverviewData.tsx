@@ -1,4 +1,4 @@
-import { API_REVALIDATE_SECONDS } from "@/lib/cache";
+import { API_REVALIDATE_SECONDS, API_BASE } from "@/lib/cache";
 
 interface OverviewDataParams {
     chain: string;
@@ -20,7 +20,7 @@ interface ChainData {
 }
 
 export async function getOverviewData({ chain, timeframe }: OverviewDataParams): Promise<ChainData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/overview?chain=${chain}&timeframe=${timeframe}`, {
+    const response = await fetch(`${API_BASE}/overview?chain=${chain}&timeframe=${timeframe}`, {
         next: { revalidate: API_REVALIDATE_SECONDS },
     });
 

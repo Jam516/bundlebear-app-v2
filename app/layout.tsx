@@ -70,13 +70,13 @@ export default function RootLayout({
         <SidebarProvider>
           <AppSidebar />
           <SidebarTrigger />
-          <div className="flex flex-col">
-            <div className="hidden md:flex flex-1 space-x-4 pl-8 ">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="bb-chain-tabs flex min-w-0 space-x-4 overflow-x-auto px-4 md:px-8">
               <ChainTabs4337 />
               <ChainTabs7702 />
               <ChainTabsQuantum />
             </div>
-            <div className="relative min-h-screen">
+            <div className="relative min-h-screen min-w-0">
               {children}
             </div>
           </div>

@@ -64,7 +64,7 @@ export default function YIR2024Page() {
                 {/* Section 1: User Activity */}
                 <div id="section1" className="flex flex-row gap-2 items-center">
                     <Users />
-                    <h2 className="text-3xl font-bold tracking-tight">User Activity</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">User Activity</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -96,14 +96,14 @@ export default function YIR2024Page() {
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 10 most used protocols</h3>
                     <p>Here are the protocols that ERC-4337 accounts used the most this year:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={appcolumns} data={top_five_apps} entity={false} />
                         </CardContent>
                     </Card>
 
                     <p>Here is what the leaderboard looks like if we exclude the activity of single-use accounts:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={appcolumns} data={top_five_apps_multi} entity={false} />
                         </CardContent>
                     </Card>
@@ -163,7 +163,7 @@ export default function YIR2024Page() {
                 {/* Section 2: Bundler Performance */}
                 <div id="section2" className="flex flex-row gap-2 items-center pt-7">
                     <Layers />
-                    <h2 className="text-3xl font-bold tracking-tight">Bundler Performance</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Bundler Performance</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -176,7 +176,7 @@ export default function YIR2024Page() {
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 5 Bundlers</h3>
                     <p>Here are the Bundlers who had the most activity in 2024:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={bundlercolumns} data={top_bundlers} entity={false} />
                         </CardContent>
                     </Card>
@@ -216,7 +216,7 @@ export default function YIR2024Page() {
                 {/* Section 3: Paymaster Usage */}
                 <div id="section3" className="flex flex-row gap-2 items-center pt-7">
                     <Coins />
-                    <h2 className="text-3xl font-bold tracking-tight">Paymaster Usage</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Paymaster Usage</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -227,7 +227,7 @@ export default function YIR2024Page() {
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 5 Paymasters</h3>
                     <p>Here are the Paymasters who had the most spending this year:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={paymastercolumns} data={top_paymasters} entity={false} />
                         </CardContent>
                     </Card>
@@ -242,7 +242,7 @@ export default function YIR2024Page() {
                 {/* Section 4: Factory Insights */}
                 <div id="section4" className="flex flex-row gap-2 items-center pt-7">
                     <Wallet />
-                    <h2 className="text-3xl font-bold tracking-tight">Factory Insights</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Factory Insights</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
