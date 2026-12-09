@@ -181,8 +181,8 @@ export const quantumsafebucketcolumns: ColumnDef<QuantumSafeBucket>[] = [
         header: "Balance (USD)",
         cell: ({ row }) => bucketLabel(String(row.getValue("BALANCE_BUCKET") ?? "")),
     },
-    num("SAFE_PCT", "Safe", "pct100", { sortable: false }),
-    num("EXPOSED_PCT", "Exposed", "pct100", { sortable: false }),
+    num("SAFE_PCT", "Safe % of Balance", "pct100", { sortable: false }),
+    num("EXPOSED_PCT", "Exposed % of Balance", "pct100", { sortable: false }),
     num("SHARE_OF_SAFE_PCT", "Share of safe", "pct100", { sortable: false }),
 ]
 
