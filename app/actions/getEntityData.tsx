@@ -1,4 +1,4 @@
-import { API_REVALIDATE_SECONDS } from "@/lib/cache";
+import { API_REVALIDATE_SECONDS, API_BASE } from "@/lib/cache";
 
 interface EntityDataParams {
     chain: string;
@@ -18,7 +18,7 @@ interface EntityData {
 }
 
 export async function getEntityData({ chain, timeframe, entity }: EntityDataParams): Promise<EntityData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/entity?chain=${chain}&timeframe=${timeframe}&entity=${entity}`, {
+    const response = await fetch(`${API_BASE}/entity?chain=${chain}&timeframe=${timeframe}&entity=${entity}`, {
         next: { revalidate: API_REVALIDATE_SECONDS },
     });
     if (!response.ok) {

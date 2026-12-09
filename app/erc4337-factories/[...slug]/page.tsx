@@ -1,4 +1,5 @@
 import { getDeployerData } from "@/app/actions/getDeployerData";
+import { labelFor } from "@/lib/charts/palette";
 import { Metadata } from "next";
 import { TimeSelect } from "@/components/time-select";
 import {
@@ -42,15 +43,15 @@ export default async function FactoryPage({ params }: { params: tParams }) {
             timeframe === 'month' ? 'Monthly' :
                 'Weekly';
 
-    const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+    const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">ERC-4337 Account Factories</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Account Factories</h2>
             </div>
-            <div className="flex justify-center">
-                <DataTable columns={deployercolumns} data={data.leaderboard} entity={false} />
+            <div className="bb-table-card">
+                <DataTable columns={deployercolumns} data={data.leaderboard} entity={false} caption={`${chain === 'all' ? 'All chains' : labelFor(chain)}, ranked by accounts deployed. Totals do not change with the period switch.`} />
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
@@ -58,7 +59,7 @@ export default async function FactoryPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Accounts Deployed"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.deployments_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"DEPLOYER_NAME"} barConfig={FACTORY_BARS} />
                     </CardContent>
                 </Card>
@@ -66,7 +67,7 @@ export default async function FactoryPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Account Deployment Market Share"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.deployments_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"DEPLOYER_NAME"} barConfig={FACTORY_BARS} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -76,7 +77,7 @@ export default async function FactoryPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.accounts_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"FACTORY_NAME"} barConfig={FACTORY_BARS} />
                     </CardContent>
                 </Card>
@@ -84,7 +85,7 @@ export default async function FactoryPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active Accounts Market Share"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.accounts_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"FACTORY_NAME"} barConfig={FACTORY_BARS} isPercentage={true} />
                     </CardContent>
                 </Card>

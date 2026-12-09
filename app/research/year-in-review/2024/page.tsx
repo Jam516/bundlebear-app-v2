@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CHAIN_COLORS } from "@/lib/charts/palette";
 import Link from "next/link";
 import {
     Card,
@@ -64,7 +65,7 @@ export default function YIR2024Page() {
                 {/* Section 1: User Activity */}
                 <div id="section1" className="flex flex-row gap-2 items-center">
                     <Users />
-                    <h2 className="text-3xl font-bold tracking-tight">User Activity</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">User Activity</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -82,7 +83,7 @@ export default function YIR2024Page() {
                             <CardTitle className="mx-auto">Monthly UserOps</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -96,14 +97,14 @@ export default function YIR2024Page() {
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 10 most used protocols</h3>
                     <p>Here are the protocols that ERC-4337 accounts used the most this year:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={appcolumns} data={top_five_apps} entity={false} />
                         </CardContent>
                     </Card>
 
                     <p>Here is what the leaderboard looks like if we exclude the activity of single-use accounts:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={appcolumns} data={top_five_apps_multi} entity={false} />
                         </CardContent>
                     </Card>
@@ -148,7 +149,7 @@ export default function YIR2024Page() {
                             <CardTitle className="mx-auto">Chain Share of Monthly Active Repeat-use Accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={month_chain_multi_accounts} 
                                 xaxis="DATE" 
                                 yaxis="ACTIVE_ACCOUNTS" 
@@ -163,7 +164,7 @@ export default function YIR2024Page() {
                 {/* Section 2: Bundler Performance */}
                 <div id="section2" className="flex flex-row gap-2 items-center pt-7">
                     <Layers />
-                    <h2 className="text-3xl font-bold tracking-tight">Bundler Performance</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Bundler Performance</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -176,7 +177,7 @@ export default function YIR2024Page() {
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 5 Bundlers</h3>
                     <p>Here are the Bundlers who had the most activity in 2024:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={bundlercolumns} data={top_bundlers} entity={false} />
                         </CardContent>
                     </Card>
@@ -216,7 +217,7 @@ export default function YIR2024Page() {
                 {/* Section 3: Paymaster Usage */}
                 <div id="section3" className="flex flex-row gap-2 items-center pt-7">
                     <Coins />
-                    <h2 className="text-3xl font-bold tracking-tight">Paymaster Usage</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Paymaster Usage</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -227,7 +228,7 @@ export default function YIR2024Page() {
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 5 Paymasters</h3>
                     <p>Here are the Paymasters who had the most spending this year:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={paymastercolumns} data={top_paymasters} entity={false} />
                         </CardContent>
                     </Card>
@@ -242,7 +243,7 @@ export default function YIR2024Page() {
                 {/* Section 4: Factory Insights */}
                 <div id="section4" className="flex flex-row gap-2 items-center pt-7">
                     <Wallet />
-                    <h2 className="text-3xl font-bold tracking-tight">Factory Insights</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Factory Insights</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -283,12 +284,12 @@ export default function YIR2024Page() {
 
 // Chart configuration
 const chainBarConfig = [
-    { dataKey: "base", fill: "#0052FF" },
-    { dataKey: "polygon", fill: "#8247E5" },
-    { dataKey: "arbitrum", fill: "#28A0F0" },
-    { dataKey: "optimism", fill: "#FF0420" },
-    { dataKey: "ethereum", fill: "#627EEA" },
-    { dataKey: "linea", fill: "#61DFFF" },
+    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
+    { dataKey: "linea", fill: CHAIN_COLORS["linea"] ?? "" },
 ];
 
 // Data

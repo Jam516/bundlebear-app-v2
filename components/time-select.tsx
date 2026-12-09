@@ -1,53 +1,46 @@
 "use client";
 
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { useRouter } from 'next/navigation'
-import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from "react";
+import Link, { useLinkStatus } from "next/link";
+import { usePathname } from "next/navigation";
 
-type TimeOption = 'day' | 'week' | 'month';
+type TimeOption = "day" | "week" | "month";
 
 interface TimeSelectProps {
     defaultTime?: TimeOption;
 }
 
-export function TimeSelect({ defaultTime = 'week' }: TimeSelectProps) {
-    const router = useRouter();
+const OPTIONS: { value: TimeOption; label: string }[] = [
+    { value: "day", label: "Daily" },
+    { value: "week", label: "Weekly" },
+    { value: "month", label: "Monthly" },
+];
+
+function Pending() {
+    const { pending } = useLinkStatus();
+    return pending ? <span className="bb-seg-pending" aria-hidden="true" /> : null;
+}
+
+/** Segmented control: plain links that work without JS (no prefetch: the daily view is heavy). */
+export function TimeSelect({ defaultTime = "week" }: TimeSelectProps) {
     const pathname = usePathname();
-    const [activeTab, setActiveTab] = useState<TimeOption>(defaultTime);
-
-    const handleSelect = (newValue: string) => {
-        const segments = pathname.split("/");
-        const pathcore = segments.slice(0, 3).join('/');
-        // const pathcore = segments.slice(0, 3).join('/');
-        return router.push(`${pathcore}/${newValue}`);
-    };
-
-    useEffect(() => {
-        const slugTime = pathname.split("/")[3] as TimeOption | undefined;
-        if (slugTime === undefined) {
-            setActiveTab(defaultTime);
-        } else {
-            setActiveTab(slugTime);
-        }
-    }, [pathname, defaultTime]);
+    const segments = pathname.split("/");
+    const pathcore = segments.slice(0, 3).join("/");
+    const active = (segments[3] as TimeOption | undefined) || defaultTime;
 
     return (
-        <Select onValueChange={handleSelect} value={activeTab}>
-            <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Toggle Chart Settings" />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="month">MONTHLY CHARTS</SelectItem>
-                <SelectItem value="week">WEEKLY CHARTS</SelectItem>
-                <SelectItem value="day">DAILY CHARTS</SelectItem>
-            </SelectContent>
-        </Select>
-    )
+        <nav className="bb-seg" aria-label="Chart period">
+            {OPTIONS.map(o => (
+                <Link
+                    key={o.value}
+                    href={`${pathcore}/${o.value}`}
+                    aria-current={active === o.value ? "page" : undefined}
+                    scroll={false}
+                    prefetch={false}
+                >
+                    {o.label}
+                    <Pending />
+                </Link>
+            ))}
+        </nav>
+    );
 }

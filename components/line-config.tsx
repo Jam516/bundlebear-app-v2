@@ -1,50 +1,51 @@
-// Define the BarConfig type
+// Which series each chart shows (and in which stack order), with colours from
+// the validated palette in lib/charts/palette.ts. Colour follows the entity.
+import { CHAIN_COLORS, PROVIDER_COLORS, GREY_UNKNOWN } from "@/lib/charts/palette";
+
 export type LineConfig = {
     dataKey: string;
     stroke: string;
 };
 
-// Bundler bar configuration
 export const BUNDLER_LINES: LineConfig[] = [
-    { dataKey: "pimlico", stroke: "#7115AA" },
-    { dataKey: "alchemy", stroke: "#118AB2" },
-    { dataKey: "etherspot", stroke: "#FAC748" },
-    { dataKey: "stackup", stroke: "#1D2F6F" },
-    { dataKey: "thirdweb", stroke: "#a50cb3" },
-    { dataKey: "gelato", stroke: "#ff3b58" },
-    { dataKey: "unipass", stroke: "#B6D6CC" },
-    { dataKey: "candide", stroke: "#F5D491" },
-    { dataKey: "biconomy", stroke: "#FF4E17" },
-    { dataKey: "coinbase", stroke: "#0052FF" },
-    { dataKey: "Unknown", stroke: "#707070" },
-    { dataKey: "particle", stroke: "#F386FF" },
-    { dataKey: "cometh", stroke: "#5F6D81" }
+    { dataKey: "pimlico", stroke: PROVIDER_COLORS["pimlico"] ?? "" },
+    { dataKey: "alchemy", stroke: PROVIDER_COLORS["alchemy"] ?? "" },
+    { dataKey: "etherspot", stroke: PROVIDER_COLORS["etherspot"] ?? "" },
+    { dataKey: "stackup", stroke: PROVIDER_COLORS["stackup"] ?? "" },
+    { dataKey: "thirdweb", stroke: PROVIDER_COLORS["thirdweb"] ?? "" },
+    { dataKey: "gelato", stroke: PROVIDER_COLORS["gelato"] ?? "" },
+    { dataKey: "unipass", stroke: PROVIDER_COLORS["unipass"] ?? "" },
+    { dataKey: "candide", stroke: PROVIDER_COLORS["candide"] ?? "" },
+    { dataKey: "biconomy", stroke: PROVIDER_COLORS["biconomy"] ?? "" },
+    { dataKey: "coinbase", stroke: PROVIDER_COLORS["coinbase"] ?? "" },
+    { dataKey: "Unknown", stroke: GREY_UNKNOWN },
+    { dataKey: "particle", stroke: PROVIDER_COLORS["particle"] ?? "" },
+    { dataKey: "cometh", stroke: PROVIDER_COLORS["cometh"] ?? "" },
 ];
 
 export const PAYMASTER_LINES: LineConfig[] = [
-    { dataKey: "biconomy", stroke: "#FF4E17" },
-    { dataKey: "pimlico", stroke: "#7115AA" },
-    { dataKey: "safe", stroke: "#2A9D8F" },
-    { dataKey: "stackup", stroke: "#1D2F6F" },
-    { dataKey: "candide", stroke: "#F5D491" },
-    { dataKey: "alchemy", stroke: "#118AB2" },
-    { dataKey: "blocto", stroke: "#B6D6CC" },
-    { dataKey: "thirdweb", stroke: "#a50cb3" },
-    { dataKey: "coinbase", stroke: "#0052FF" },
-    { dataKey: "Unknown", stroke: "#707070" },
-    { dataKey: "circle", stroke: "#008000" },
-    { dataKey: "ambire", stroke: "#A36EFD" },
-    { dataKey: "nani", stroke: "#FFC6FF" }
+    { dataKey: "biconomy", stroke: PROVIDER_COLORS["biconomy"] ?? "" },
+    { dataKey: "pimlico", stroke: PROVIDER_COLORS["pimlico"] ?? "" },
+    { dataKey: "safe", stroke: PROVIDER_COLORS["safe"] ?? "" },
+    { dataKey: "stackup", stroke: PROVIDER_COLORS["stackup"] ?? "" },
+    { dataKey: "candide", stroke: PROVIDER_COLORS["candide"] ?? "" },
+    { dataKey: "alchemy", stroke: PROVIDER_COLORS["alchemy"] ?? "" },
+    { dataKey: "blocto", stroke: PROVIDER_COLORS["blocto"] ?? "" },
+    { dataKey: "thirdweb", stroke: PROVIDER_COLORS["thirdweb"] ?? "" },
+    { dataKey: "coinbase", stroke: PROVIDER_COLORS["coinbase"] ?? "" },
+    { dataKey: "Unknown", stroke: GREY_UNKNOWN },
+    { dataKey: "circle", stroke: PROVIDER_COLORS["circle"] ?? "" },
+    { dataKey: "ambire", stroke: PROVIDER_COLORS["ambire"] ?? "" },
+    { dataKey: "nani", stroke: PROVIDER_COLORS["nani"] ?? "" },
 ];
 
 export const CHAIN_LINES_7702: LineConfig[] = [
-    { dataKey: "ethereum", stroke: "#777780" },
-    { dataKey: "bsc", stroke: "#F0B90B" },
-    { dataKey: "base", stroke: "#90C2E7" },
-    { dataKey: "optimism", stroke: "#D1345B" },
-    { dataKey: "arbitrum", stroke: "#3454D1" },
-    { dataKey: "unichain", stroke: "#ff38c7" },
-    { dataKey: "polygon", stroke: "#A982ED" },
-    { dataKey: "gnosis", stroke: "#0d8f75" }
-    // { dataKey: "cross-chain", fill: "#823038", stroke: "#823038" }
+    { dataKey: "ethereum", stroke: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "base", stroke: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "bsc", stroke: CHAIN_COLORS["bsc"] ?? "" },
+    { dataKey: "gnosis", stroke: CHAIN_COLORS["gnosis"] ?? "" },
+    { dataKey: "optimism", stroke: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "unichain", stroke: CHAIN_COLORS["unichain"] ?? "" },
+    { dataKey: "polygon", stroke: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", stroke: CHAIN_COLORS["arbitrum"] ?? "" },
 ];

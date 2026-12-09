@@ -1,8 +1,84 @@
 "use client"
 
-import { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { ColumnDef, Column, CellContext } from "@tanstack/react-table"
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
+import { formatShort, formatFull } from "@/lib/charts/format"
+
+// ---------------------------------------------------------------------------
+// Shared header and cell renderers. Numbers are right-aligned and tabular; the
+// sort control never changes the column's width; negative values use a minus
+// sign in plain ink (colour is not used for direction).
+// ---------------------------------------------------------------------------
+
+type NumKind = "number" | "usd" | "usd2" | "pct100"
+
+export type ColumnMeta = { numeric?: boolean; bar?: boolean }
+
+export function SortHeader<T>({ column, label }: { column: Column<T, unknown>; label: string }) {
+    const s = column.getIsSorted()
+    const Icon = s === "asc" ? ArrowUp : s === "desc" ? ArrowDown : ArrowUpDown
+    return (
+        <button
+            type="button"
+            className="bb-sort"
+            data-active={s ? "true" : undefined}
+            onClick={() => column.toggleSorting(s !== "desc")}
+        >
+            <span>{label}</span>
+            <Icon aria-hidden="true" className="bb-sort-icon" />
+        </button>
+    )
+}
+
+function fmt(v: number, kind: NumKind, short: boolean) {
+    if (!Number.isFinite(v)) return "–"
+    if (kind === "pct100") return `${(v * 100).toFixed(v * 100 > 0 && v * 100 < 0.1 ? 3 : 1)}%`
+    const body = short ? formatShort(Math.abs(v)) : formatFull(Math.abs(v), kind === "usd2" ? 2 : 0)
+    const sign = v < 0 && /[1-9]/.test(body) ? "−" : ""
+    return kind === "usd" || kind === "usd2" ? `${sign}$${body}` : `${sign}${body}`
+}
+
+export function NumberCell<T>({ ctx, kind = "number" }: { ctx: CellContext<T, unknown>; kind?: NumKind }) {
+    const v = Number(ctx.getValue() ?? 0)
+    const meta = ctx.column.columnDef.meta as ColumnMeta | undefined
+    const max = (ctx.table.options.meta as { max?: Record<string, number> } | undefined)?.max?.[ctx.column.id]
+    const full = fmt(v, kind, false)
+    const short = fmt(v, kind, true)
+    return (
+        <div className="bb-num">
+            {meta?.bar && max ? (
+                <span className="bb-share" aria-hidden="true">
+                    <i style={{ width: `${Math.max(0, (v / max) * 100)}%` }} />
+                </span>
+            ) : null}
+            {short !== full ? (
+                <>
+                    <span className="bb-n-full">{full}</span>
+                    <span className="bb-n-short" title={full}>{short}</span>
+                </>
+            ) : (
+                <span>{full}</span>
+            )}
+        </div>
+    )
+}
+
+function num<T>(key: keyof T & string, label: string, kind: NumKind = "number", opts: { bar?: boolean; sortable?: boolean } = {}): ColumnDef<T> {
+    return {
+        accessorKey: key,
+        meta: { numeric: true, bar: opts.bar } satisfies ColumnMeta,
+        enableSorting: opts.sortable !== false,
+        sortingFn: (a, b, id) => Number(a.getValue(id) ?? 0) - Number(b.getValue(id) ?? 0),
+        header: opts.sortable === false ? label : ({ column }) => <SortHeader column={column} label={label} />,
+        cell: ctx => <NumberCell ctx={ctx} kind={kind} />,
+    }
+}
+
+function text<T>(key: keyof T & string, label: string): ColumnDef<T> {
+    return { accessorKey: key, header: label }
+}
+
+// ---------------------------------------------------------------------------
 
 export type Bundler = {
     BUNDLER_NAME: string
@@ -12,81 +88,10 @@ export type Bundler = {
 }
 
 export const bundlercolumns: ColumnDef<Bundler>[] = [
-    {
-        accessorKey: "BUNDLER_NAME",
-        header: "Bundler",
-    },
-    {
-        accessorKey: "NUM_USEROPS",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    <div className="flex flex-col text-left">
-                        <p>Total UserOps</p>
-                        <p>Bundled</p>
-                    </div>
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_USEROPS"))
-
-            return <div className="pl-4">{amount.toLocaleString()}</div>
-        },
-    },
-    {
-        accessorKey: "NUM_TXNS",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    <div className="flex flex-col text-left">
-                        <p>Total Bundle</p>
-                        <p>Txns Executed</p>
-                    </div>
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_TXNS"))
-
-            return <div className="pl-4">{amount.toLocaleString()}</div>
-        },
-    },
-    {
-        accessorKey: "REVENUE",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    <div className="flex flex-col text-left">
-                        <p>Total OnChain</p>
-                        <p>Revenue</p>
-                    </div>
-
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("REVENUE"))
-            const formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-            }).format(amount)
-
-            return <div className="pl-4">{formatted}</div>
-        },
-    },
+    text("BUNDLER_NAME", "Bundler"),
+    num("NUM_USEROPS", "UserOps bundled", "number", { bar: true }),
+    num("NUM_TXNS", "Bundle txns"),
+    num("REVENUE", "On-chain revenue", "usd2"),
 ]
 
 export type Paymaster = {
@@ -96,52 +101,9 @@ export type Paymaster = {
 }
 
 export const paymastercolumns: ColumnDef<Paymaster>[] = [
-    {
-        accessorKey: "PAYMASTER_NAME",
-        header: "Paymaster",
-    },
-    {
-        accessorKey: "NUM_USEROPS",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Total UserOps Served
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_USEROPS"))
-
-            return <div className="text-center font-medium">{amount.toLocaleString()}</div>
-        },
-    },
-    {
-        accessorKey: "GAS_SPENT",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Total Gas Spend
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("GAS_SPENT"))
-            const formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-            }).format(amount)
-
-            return <div className="text-center font-medium">{formatted}</div>
-        },
-    },
+    text("PAYMASTER_NAME", "Paymaster"),
+    num("NUM_USEROPS", "UserOps served", "number", { bar: true }),
+    num("GAS_SPENT", "Gas spend", "usd2"),
 ]
 
 export type Deployer = {
@@ -150,29 +112,8 @@ export type Deployer = {
 }
 
 export const deployercolumns: ColumnDef<Deployer>[] = [
-    {
-        accessorKey: "DEPLOYER_NAME",
-        header: "Account Deployer",
-    },
-    {
-        accessorKey: "NUM_ACCOUNTS",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Total Accounts Deployed
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_ACCOUNTS"))
-
-            return <div className="text-center font-medium">{amount.toLocaleString()}</div>
-        },
-    },
+    text("DEPLOYER_NAME", "Account deployer"),
+    num("NUM_ACCOUNTS", "Accounts deployed", "number", { bar: true }),
 ]
 
 export type Apps = {
@@ -182,48 +123,9 @@ export type Apps = {
 }
 
 export const appcolumns: ColumnDef<Apps>[] = [
-    {
-        accessorKey: "PROJECT",
-        header: "Project",
-    },
-    {
-        accessorKey: "NUM_UNIQUE_SENDERS",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Total Users
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_UNIQUE_SENDERS"))
-
-            return <div className="text-center font-medium">{amount.toLocaleString()}</div>
-        },
-    },
-    {
-        accessorKey: "NUM_OPS",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Total UserOps
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_OPS"))
-
-            return <div className="text-center font-medium">{amount.toLocaleString()}</div>
-        },
-    },
+    text("PROJECT", "Project"),
+    num("NUM_UNIQUE_SENDERS", "Users", "number", { bar: true }),
+    num("NUM_OPS", "UserOps"),
 ]
 
 export type PaymasterMin = {
@@ -232,33 +134,8 @@ export type PaymasterMin = {
 }
 
 export const paymastermincolumns: ColumnDef<PaymasterMin>[] = [
-    {
-        accessorKey: "PAYMASTER_NAME",
-        header: "Paymaster",
-    },
-    {
-        accessorKey: "GAS_SPENT",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Total Gas Spend
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("GAS_SPENT"))
-            const formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-            }).format(amount)
-
-            return <div className="text-center font-medium">{formatted}</div>
-        },
-    },
+    text("PAYMASTER_NAME", "Paymaster"),
+    num("GAS_SPENT", "Gas spend", "usd2", { bar: true }),
 ]
 
 export type AuthContracts = {
@@ -267,31 +144,8 @@ export type AuthContracts = {
 }
 
 export const authcontractcolumns: ColumnDef<AuthContracts>[] = [
-    {
-        accessorKey: "AUTHORIZED_CONTRACT",
-        header: "Authorized Contract",
-    },
-    {
-        accessorKey: "NUM_WALLETS",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    <div className="flex flex-col text-left">
-                        <p>Live Smart Accounts</p>
-                    </div>
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            )
-        },
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_WALLETS"))
-
-            return <div className="pl-4">{amount.toLocaleString()}</div>
-        },
-    },
+    text("AUTHORIZED_CONTRACT", "Authorized contract"),
+    num("NUM_WALLETS", "Live smart accounts", "number", { bar: true }),
 ]
 
 export type Overlap4337Contract = {
@@ -300,19 +154,8 @@ export type Overlap4337Contract = {
 }
 
 export const overlap4337columns: ColumnDef<Overlap4337Contract>[] = [
-    {
-        accessorKey: "AUTHORIZED_CONTRACT",
-        header: "Authorized Contract",
-    },
-    {
-        accessorKey: "NUM_WALLETS",
-        header: "EIP-7702 Accounts that made UserOps",
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_WALLETS"))
-
-            return <div>{amount.toLocaleString()}</div>
-        },
-    },
+    text("AUTHORIZED_CONTRACT", "Authorized contract"),
+    num("NUM_WALLETS", "EIP-7702 accounts that made UserOps", "number", { bar: true, sortable: false }),
 ]
 
 export type TransactingContract = {
@@ -321,20 +164,10 @@ export type TransactingContract = {
 }
 
 export const transactingcontractcolumns: ColumnDef<TransactingContract>[] = [
-    {
-        accessorKey: "AUTHORIZED_CONTRACT",
-        header: "Authorized Contract",
-    },
-    {
-        accessorKey: "NUM_WALLETS",
-        header: "Transacting Wallets (5+ actions)",
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("NUM_WALLETS"))
-
-            return <div>{amount.toLocaleString()}</div>
-        },
-    },
+    text("AUTHORIZED_CONTRACT", "Authorized contract"),
+    num("NUM_WALLETS", "Transacting wallets (5+ actions)", "number", { bar: true, sortable: false }),
 ]
+
 export type QuantumSafeBucket = {
     BALANCE_BUCKET: string
     SAFE_PCT: number
@@ -342,31 +175,15 @@ export type QuantumSafeBucket = {
     SHARE_OF_SAFE_PCT: number
 }
 
-const formatPct = (value: unknown) => {
-    const pct = Number(value ?? 0) * 100;
-    return `${pct.toFixed(pct > 0 && pct < 0.1 ? 3 : 1)}%`;
-};
-
 export const quantumsafebucketcolumns: ColumnDef<QuantumSafeBucket>[] = [
     {
         accessorKey: "BALANCE_BUCKET",
         header: "Balance (USD)",
+        cell: ({ row }) => bucketLabel(String(row.getValue("BALANCE_BUCKET") ?? "")),
     },
-    {
-        accessorKey: "SAFE_PCT",
-        header: "Safe %",
-        cell: ({ row }) => <div>{formatPct(row.getValue("SAFE_PCT"))}</div>,
-    },
-    {
-        accessorKey: "EXPOSED_PCT",
-        header: "Exposed %",
-        cell: ({ row }) => <div>{formatPct(row.getValue("EXPOSED_PCT"))}</div>,
-    },
-    {
-        accessorKey: "SHARE_OF_SAFE_PCT",
-        header: "Share of Safe %",
-        cell: ({ row }) => <div>{formatPct(row.getValue("SHARE_OF_SAFE_PCT"))}</div>,
-    },
+    num("SAFE_PCT", "Safe", "pct100", { sortable: false }),
+    num("EXPOSED_PCT", "Exposed", "pct100", { sortable: false }),
+    num("SHARE_OF_SAFE_PCT", "Share of safe", "pct100", { sortable: false }),
 ]
 
 export type QuantumSafeTopWallet = {
@@ -376,32 +193,49 @@ export type QuantumSafeTopWallet = {
     USD_BALANCE: number
 }
 
+function shortAddress(a: string) {
+    return a && a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a
+}
+
 export const quantumsafetopwalletcolumns: ColumnDef<QuantumSafeTopWallet>[] = [
-    {
-        accessorKey: "WALLET_RANK",
-        header: "#",
-    },
+    { accessorKey: "WALLET_RANK", header: "#", meta: { numeric: true } satisfies ColumnMeta },
     {
         accessorKey: "ADDRESS",
         header: "Address",
-        cell: ({ row }) => <div className="font-mono break-all">{row.getValue("ADDRESS")}</div>,
+        cell: ({ row, table }) => {
+            const a = String(row.getValue("ADDRESS") ?? "")
+            const base = (table.options.meta as { linkBase?: string } | undefined)?.linkBase
+            const body = (
+                <>
+                    <span className="bb-n-full">{a}</span>
+                    <span className="bb-n-short">{shortAddress(a)}</span>
+                </>
+            )
+            return base && /^0x[0-9a-fA-F]{40}$/.test(a) ? (
+                <a className="bb-link font-mono text-[12.5px]" href={`${base}${a}`} target="_blank" rel="noreferrer" title={`${a} on the block explorer`}>
+                    {body}
+                </a>
+            ) : (
+                <span className="font-mono text-[12.5px]" title={a}>{body}</span>
+            )
+        },
     },
     {
         accessorKey: "LABEL",
         header: "Label",
-        cell: ({ row }) => <div>{row.getValue("LABEL") ?? "-"}</div>,
+        cell: ({ row }) => <span className={row.getValue("LABEL") ? undefined : "text-muted-foreground"}>{(row.getValue("LABEL") as string | null) ?? "–"}</span>,
     },
-    {
-        accessorKey: "USD_BALANCE",
-        header: "Balance (USD)",
-        cell: ({ row }) => {
-            const formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-                maximumFractionDigits: 0,
-            }).format(Number(row.getValue("USD_BALANCE") ?? 0))
-
-            return <div>{formatted}</div>
-        },
-    },
+    num("USD_BALANCE", "Balance", "usd", { bar: true, sortable: false }),
 ]
+
+/** API bucket strings ("10000-100000", ">=1000000") as "$10k–$100k", "$1M+". */
+export function bucketLabel(b: string): string {
+    const usd = (x: string) => `$${formatShort(Number(x))}`
+    let m = b.match(/^>=?\s*([\d.]+)$/)
+    if (m) return `${usd(m[1])}+`
+    m = b.match(/^<=?\s*([\d.]+)$/)
+    if (m) return `Under ${usd(m[1])}`
+    m = b.match(/^([\d.]+)\s*-\s*([\d.]+)$/)
+    if (m) return `${usd(m[1])}–${usd(m[2])}`
+    return b
+}

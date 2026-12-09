@@ -1,4 +1,4 @@
-import { API_REVALIDATE_SECONDS } from "@/lib/cache";
+import { API_REVALIDATE_SECONDS, API_BASE } from "@/lib/cache";
 
 interface BundlerDataParams {
     chain: string;
@@ -16,7 +16,7 @@ interface BundlerData {
 }
 
 export async function getBundlerData({ chain, timeframe }: BundlerDataParams): Promise<BundlerData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/bundler?chain=${chain}&timeframe=${timeframe}`, {
+    const response = await fetch(`${API_BASE}/bundler?chain=${chain}&timeframe=${timeframe}`, {
         next: { revalidate: API_REVALIDATE_SECONDS },
     });
     if (!response.ok) {

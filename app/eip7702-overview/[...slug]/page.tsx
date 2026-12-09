@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { labelFor } from "@/lib/charts/palette";
 import { getOverviewData7702 } from "@/app/actions/getOverviewData7702"
 import { StatCard } from "@/components/stat-card";
 import { TimeSelect } from "@/components/time-select";
@@ -50,14 +51,15 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
       timeframe === 'month' ? 'Monthly' :
         'Weekly';
 
-  const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+  const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
   return (
-    <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+    <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">EIP-7702 Metrics</h2>
+        <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">EIP-7702 Metrics</h2>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <p className="bb-stat-scope">{`${chain === 'all' ? 'All chains' : labelFor(chain)}. Live accounts as of today, other totals to date. Not affected by the period switch.${chain === 'all' ? ' Live accounts count each wallet once, even if it is live on several chains.' : ''}`}</p>
+      <div className="grid gap-3 grid-cols-2 md:gap-4 md:grid-cols-3">
         <StatCard
           title="Currently Live Smart Accounts"
           content={data.stat_live_smart_wallets[0].LIVE_SMART_WALLETS.toLocaleString()}
@@ -93,7 +95,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardTitle>{chainlabel + titleparam + " Active Smart Accounts"}</CardTitle>
             <CardDescription>Smart accounts that are making UserOps and/or transactions</CardDescription>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             {chain != 'all' ? <SimpleLineChart data={data.active_smart_wallets_chart} xaxis={"DATE"} yaxis={"ACTIVE_ACCOUNTS"} /> : <UnifiedLineChart data={data.active_smart_wallets_chart} xaxis={"DATE"} yaxis={"ACTIVE_ACCOUNTS"} segment={"CHAIN"} lineConfig={CHAIN_LINES_7702} />}
           </CardContent>
         </Card>
@@ -102,7 +104,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardTitle>{chainlabel + titleparam + " Smart Account Actions"}</CardTitle>
             <CardDescription>UserOps and transactions made by smart accounts</CardDescription>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             {chain != 'all' ? <SimpleBarChart data={data.smart_wallet_actions} xaxis={"DATE"} yaxis={"NUM_ACTIONS"} /> : <UnifiedBarChart data={data.smart_wallet_actions} xaxis={"DATE"} yaxis={"NUM_ACTIONS"} segment={"CHAIN"} barConfig={CHAIN_BARS_7702} />}
           </CardContent>
         </Card>
@@ -114,7 +116,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardTitle>{chainlabel + titleparam + " Smart Account Actions by Type"}</CardTitle>
             <CardDescription>UserOps and transactions made by smart accounts</CardDescription>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             <UnifiedBarChart data={data.smart_wallet_actions_type} xaxis={"DATE"} yaxis={"NUM_ACTIONS"} segment={"TYPE"} barConfig={TXN_TYPE_BARS_7702} />
           </CardContent>
         </Card>
@@ -126,8 +128,8 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardTitle>{"Live Smart Accounts"}</CardTitle>
             <CardDescription>Wallets that have an active 7702 authorization</CardDescription>
           </CardHeader>
-          <CardContent className="pl-1">
-            {chain != 'all' ? <SimpleLineChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} /> : <UnifiedLineChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} lineConfig={CHAIN_LINES_7702} />}
+          <CardContent>
+            {chain != 'all' ? <SimpleLineChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} subtitle="Daily count" /> : <UnifiedAreaChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} subtitle="Daily count, by chain (a wallet live on two chains counts twice)" />}
           </CardContent>
         </Card>
         <Card>
@@ -135,8 +137,8 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardTitle>{"In-use Authorized Contracts"}</CardTitle>
             <CardDescription>Contracts that are authorized by at least one wallet</CardDescription>
           </CardHeader>
-          <CardContent className="pl-1">
-            {chain != 'all' ? <SimpleAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} /> : <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} />}
+          <CardContent>
+            {chain != 'all' ? <SimpleAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} subtitle="Daily count" /> : <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} subtitle="Daily count, by chain (a contract in use on two chains counts twice)" />}
           </CardContent>
         </Card>
       </div>
@@ -146,16 +148,16 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardHeader>
               <CardTitle>{"Live Smart Accounts Market Share"}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-1">
-              <UnifiedAreaChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} />
+            <CardContent>
+              <UnifiedAreaChart data={data.live_smart_wallets_chart} xaxis={"DATE"} yaxis={"LIVE_SMART_WALLETS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} subtitle="Daily share of live smart accounts, by chain" />
             </CardContent>
           </Card>
           <Card>
             <CardHeader>
               <CardTitle>{"In-use Authorized Contracts Market Share"}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-1">
-              <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} />
+            <CardContent>
+              <UnifiedAreaChart data={data.live_authorized_contracts_chart} xaxis={"DATE"} yaxis={"LIVE_AUTHORIZED_CONTRACTS"} segment={"CHAIN"} areaConfig={CHAIN_AREAS_7702} isPercentage={true} subtitle="Daily share of in-use contracts, by chain" />
             </CardContent>
           </Card>
         </div>
@@ -171,7 +173,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
           <CardHeader>
             <CardTitle>{chainlabel + titleparam + " Authorizations"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             {chain != 'all' ? <SimpleBarChart data={data.authorizations_chart} xaxis={"DATE"} yaxis={"NUM_AUTHORIZATIONS"} /> : <UnifiedBarChart data={data.authorizations_chart} xaxis={"DATE"} yaxis={"NUM_AUTHORIZATIONS"} segment={"CHAIN"} barConfig={CHAIN_BARS_7702} />}
           </CardContent>
         </Card>
@@ -179,7 +181,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
           <CardHeader>
             <CardTitle>{chainlabel + titleparam + " Set Code Transactions"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             {chain != 'all' ? <SimpleBarChart data={data.set_code_chart} xaxis={"DATE"} yaxis={"NUM_SET_CODE_TXNS"} /> : <UnifiedBarChart data={data.set_code_chart} xaxis={"DATE"} yaxis={"NUM_SET_CODE_TXNS"} segment={"CHAIN"} barConfig={CHAIN_BARS_7702} />}
           </CardContent>
         </Card>
@@ -190,7 +192,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardHeader>
               <CardTitle>{"Authorizations Market Share"}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-1">
+            <CardContent>
               <UnifiedBarChart data={data.authorizations_chart} xaxis={"DATE"} yaxis={"NUM_AUTHORIZATIONS"} segment={"CHAIN"} barConfig={CHAIN_BARS_7702} isPercentage={true} />
             </CardContent>
           </Card>
@@ -198,7 +200,7 @@ export default async function OverviewPage7702({ params }: { params: tParams }) 
             <CardHeader>
               <CardTitle>{"Set Code Transactions Market Share"}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-1">
+            <CardContent>
               <UnifiedBarChart data={data.set_code_chart} xaxis={"DATE"} yaxis={"NUM_SET_CODE_TXNS"} segment={"CHAIN"} barConfig={CHAIN_BARS_7702} isPercentage={true} />
             </CardContent>
           </Card>

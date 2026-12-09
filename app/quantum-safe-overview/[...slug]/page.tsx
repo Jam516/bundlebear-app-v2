@@ -12,7 +12,7 @@ import { SiteFooter } from "@/components/footer";
 import { SimplePieChart } from "@/components/simple-pie-chart";
 import { quantumsafebucketcolumns, quantumsafetopwalletcolumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
-import { QUANTUM_CHAINS } from "@/lib/quantum-chains";
+import { QUANTUM_CHAINS, explorerFor } from "@/lib/quantum-chains";
 import { notFound } from "next/navigation";
 
 type tParams = Promise<{ slug: string[] }>;
@@ -57,9 +57,9 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
     }));
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">Quantum Safe Wallets</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Quantum Safe Wallets</h2>
             </div>
             <p className="text-muted-foreground text-m">
                 {chain === 'all'
@@ -69,10 +69,10 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Quantum Safe Wallet Balances</CardTitle>
+                        <CardTitle>Wallet Balances by Quantum Exposure</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <SimplePieChart data={pieData} valueType="usd" />
+                        <SimplePieChart data={pieData} valueType="usd" highlight="Bunker" subtitle="Share of total balance, USD. Bunker: wallets that never revealed a public key on any chain covered" />
                     </CardContent>
                 </Card>
                 <Card>
@@ -94,7 +94,7 @@ export default async function QuantumSafeOverviewPage({ params }: { params: tPar
                     </p>
                 </CardHeader>
                 <CardContent>
-                    <DataTable columns={quantumsafetopwalletcolumns} data={data.top_wallets ?? []} entity={false} />
+                    <DataTable columns={quantumsafetopwalletcolumns} data={data.top_wallets ?? []} entity={false} rank={false} linkBase={explorerFor(chain)} />
                 </CardContent>
             </Card>
             <Separator />

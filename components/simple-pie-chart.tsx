@@ -1,106 +1,76 @@
-"use client"
+// Part-to-whole as one proportion bar plus a ranked list (replaces the pie:
+// lengths compare more accurately than angles, and labels never collide).
+// Server-rendered; no client JS.
 
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { formatValueFull, formatValueShort } from "@/lib/charts/format";
+import { resolveColors, ACCENT, GREY_UNKNOWN } from "@/lib/charts/palette";
 
 interface PieChartData {
     name: string;
     value: number;
-    fill: string;
+    // Accepted for compatibility; colours come from the validated palette.
+    fill?: string;
 }
 
 interface SimplePieChartProps {
     data: PieChartData[];
     height?: number;
-    // What the values measure, shown in the tooltip. Defaults to wallet counts.
     valueType?: "wallets" | "usd";
+    subtitle?: string;
+    /** Show the total above the bar (off on research posts). */
+    headline?: boolean;
+    /** The one part the chart is about: accent colour, the rest grey. */
+    highlight?: string;
 }
 
-const formatNumber = (value: number): string => {
-    if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
-    if (value >= 1000) return `${(value / 1000).toFixed(1)}k`;
-    return value.toString();
-};
+export function SimplePieChart({ data, valueType = "wallets", subtitle, headline = true, highlight }: SimplePieChartProps) {
+    const rows = data.map(d => ({ ...d, value: Number(d.value) || 0 })).filter(d => d.value > 0);
+    const total = rows.reduce((a, d) => a + d.value, 0);
+    const colors = highlight
+        ? Object.fromEntries(rows.map(r => [r.name, r.name === highlight ? ACCENT : GREY_UNKNOWN]))
+        : resolveColors(rows.map(r => r.name));
+    const ranked = [...rows].sort((a, b) => b.value - a.value);
+    const fmt = valueType === "usd" ? "usd" : "number";
+    const sub = subtitle ?? (valueType === "usd" ? "Share of total balance, USD" : "Share of total wallets");
 
-const formatValue = (value: number, valueType: "wallets" | "usd"): string => {
-    if (valueType === "usd") {
-        if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
-        if (value >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
-        if (value >= 1e3) return `$${(value / 1e3).toFixed(1)}k`;
-        return `$${value.toFixed(0)}`;
-    }
-    return `${formatNumber(value)} wallets`;
-};
-
-const CustomTooltip = ({ active, payload, valueType = "wallets" }: { active?: boolean; payload?: Array<{ name: string; value: number; payload: PieChartData }>; valueType?: "wallets" | "usd" }) => {
-    if (active && payload && payload.length) {
-        const data = payload[0];
-        return (
-            <div className="bg-background border rounded-lg shadow-lg p-3">
-                <p className="font-semibold">{data.name}</p>
-                <p className="text-muted-foreground">
-                    {formatValue(data.value, valueType)}
-                </p>
+    return (
+        <figure className="bb-chart" aria-label={`${sub}. ${ranked.map(r => `${r.name} ${((r.value / total) * 100).toFixed(1)}%`).join(", ")}.`}>
+            <p className="bb-sub">{sub}</p>
+            {headline && (
+                <div className="bb-head">
+                    {highlight && rows.some(r => r.name === highlight) ? (
+                        <>
+                            <span className="bb-big">{total ? ((rows.find(r => r.name === highlight)!.value / total) * 100).toFixed(1) : "0.0"}%</span>
+                            <span className="bb-when">{highlight}, of {formatValueShort(total, fmt)} total</span>
+                        </>
+                    ) : (
+                        <>
+                            <span className="bb-big">{formatValueShort(total, fmt)}</span>
+                            <span className="bb-when">total</span>
+                        </>
+                    )}
+                </div>
+            )}
+            <div className="bb-propbar" aria-hidden="true">
+                {rows.map(r => (
+                    <span key={r.name} style={{ width: `${(r.value / total) * 100}%`, background: colors[r.name] }} />
+                ))}
             </div>
-        );
-    }
-    return null;
-};
-
-const renderCustomizedLabel = ({
-    cx,
-    cy,
-    midAngle,
-    innerRadius,
-    outerRadius,
-    percent,
-}: {
-    cx: number;
-    cy: number;
-    midAngle: number;
-    innerRadius: number;
-    outerRadius: number;
-    percent: number;
-}) => {
-    const RADIAN = Math.PI / 180;
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-    return (
-        <text
-            x={x}
-            y={y}
-            fill="white"
-            textAnchor="middle"
-            dominantBaseline="central"
-            className="text-sm font-semibold"
-        >
-            {`${(percent * 100).toFixed(0)}%`}
-        </text>
-    );
-};
-
-export function SimplePieChart({ data, height = 350, valueType = "wallets" }: SimplePieChartProps) {
-    return (
-        <ResponsiveContainer width="100%" height={height}>
-            <PieChart>
-                <Pie
-                    data={data}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={renderCustomizedLabel}
-                    outerRadius={120}
-                    dataKey="value"
-                >
-                    {data.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
+            <table className="bb-parts">
+                <tbody>
+                    {ranked.map(r => (
+                        <tr key={r.name}>
+                            <th scope="row">
+                                <i style={{ background: colors[r.name] }} />
+                                {r.name}
+                            </th>
+                            <td>{formatValueFull(r.value, fmt)}</td>
+                            <td className="bb-parts-pct">{total ? ((r.value / total) * 100).toFixed(1) : "0.0"}%</td>
+                        </tr>
                     ))}
-                </Pie>
-                <Tooltip content={<CustomTooltip valueType={valueType} />} />
-                <Legend />
-            </PieChart>
-        </ResponsiveContainer>
+                </tbody>
+            </table>
+            <figcaption className="bb-credit">Source: BundleBear · bundlebear.com</figcaption>
+        </figure>
     );
 }
-

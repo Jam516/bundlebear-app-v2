@@ -3,16 +3,16 @@ export function AboutBlockQuantum() {
         <div className="grid gap-6 text-sm grid-cols-1 md:grid-cols-2">
             <div className="flex flex-col items-left">
                 <h2 className="font-bold ">What is a quantum safe wallet?</h2>
-                <p>EVM wallets are secured by elliptic curve cryptography (ECDSA over secp256k1). A large enough quantum computer could derive a wallet&apos;s private key from its public key. A wallet is quantum safe if its funds would stay protected even if elliptic curve cryptography was broken.</p>
+                <p>Most EVM wallets are secured by elliptic curve cryptography (ECDSA over secp256k1). A large enough quantum computer could work out a wallet&apos;s private key from its public key. There are now also fears that AI-driven maths could weaken elliptic curve cryptography without a quantum computer. We call a wallet quantum safe if its funds would stay protected against both threats, because it doesn&apos;t rely on elliptic curves or any other cryptography that quantum computers can break.</p>
                 <p>- </p>
                 <h2 className="font-bold ">What is a Bunker?</h2>
                 <p>A wallet&apos;s public key is revealed onchain the first time it signs a transaction or an EIP-7702 authorization. Bunkers are wallets that have never done either on any of the EVM chains we cover (Ethereum, Base, BSC, Arbitrum, Robinhood Chain, Polygon, Avalanche and Optimism), so their public key is most likely not exposed. Exposed wallets have revealed their public key and have no protection if elliptic curve cryptography is broken.</p>
             </div>
             <div className="flex flex-col items-left">
                 <h2 className="font-bold ">Methodology</h2>
-                <p>* Balances are the latest USD balances of each wallet. The Cross-chain view sums them across the chains above and buckets wallets by that total; a single-chain view only counts, and buckets by, the balance held on that chain.</p>
-                <p>* Only tokens with reliable, realizable prices are counted. Tokens with poor price data are excluded.</p>
-                <p>* Smart contracts and burn addresses are excluded because they are not controlled by a private key.</p>
+                <p>* Balances are the latest USD balances of each wallet.</p>
+                <p>* Only tokens with very high liquidity and an active market are counted.</p>
+                <p>* Smart contracts and burn addresses are excluded.</p>
                 <p>* A wallet may still have exposed its public key offchain (e.g. by signing messages) or on chains we don&apos;t cover, so Bunker balances are an upper bound.</p>
                 <p>- </p>
                 <h2 className="font-bold ">What&apos;s next?</h2>

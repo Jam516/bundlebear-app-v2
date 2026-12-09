@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CHAIN_COLORS, ORDINAL_BLUES } from "@/lib/charts/palette";
 import Link from "next/link";
 import {
     Card,
@@ -66,7 +67,7 @@ export default function YIR2024H1Page() {
                 {/* Section 1: Where are the Heavy Users? */}
                 <div id="section1" className="flex flex-row gap-2 items-center">
                     <Users />
-                    <h2 className="text-3xl font-bold tracking-tight">Where are the Heavy Users?</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Where are the Heavy Users?</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -78,7 +79,7 @@ export default function YIR2024H1Page() {
                             <CardTitle className="mx-auto">Monthly Active Accounts by Category</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={monthly_ops_category} 
                                 xaxis="DATE" 
                                 yaxis="NUM_ACCOUNTS" 
@@ -103,7 +104,7 @@ export default function YIR2024H1Page() {
                             <CardTitle className="mx-auto">Monthly Heavy Users by Chain</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={heavy_users_chain} 
                                 xaxis="DATE" 
                                 yaxis="NUM_ACCOUNTS" 
@@ -118,7 +119,7 @@ export default function YIR2024H1Page() {
                 {/* Section 2: What are the Heavy Users doing? */}
                 <div id="section2" className="flex flex-row gap-2 items-center pt-7">
                     <Activity />
-                    <h2 className="text-3xl font-bold tracking-tight">What are the Heavy Users doing?</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">What are the Heavy Users doing?</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -161,7 +162,7 @@ export default function YIR2024H1Page() {
                 {/* Section 3: Economic Impact */}
                 <div id="section3" className="flex flex-row gap-2 items-center pt-7">
                     <Coins />
-                    <h2 className="text-3xl font-bold tracking-tight">Economic Impact</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Economic Impact</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -223,18 +224,18 @@ export default function YIR2024H1Page() {
 
 // Chart configurations
 const categoryBarConfig = [
-    { dataKey: "01 UserOp", fill: "#90C2E7" },
-    { dataKey: "02-10 UserOps", fill: "#4A90A4" },
-    { dataKey: "More than 10 UserOps", fill: "#1E5F74" },
+    { dataKey: "01 UserOp", fill: ORDINAL_BLUES[0] },
+    { dataKey: "02-10 UserOps", fill: ORDINAL_BLUES[1] },
+    { dataKey: "More than 10 UserOps", fill: ORDINAL_BLUES[2] },
 ];
 
 const chainBarConfig = [
-    { dataKey: "ETHEREUM", fill: "#627EEA" },
-    { dataKey: "POLYGON", fill: "#8247E5" },
-    { dataKey: "ARBITRUM", fill: "#28A0F0" },
-    { dataKey: "OPTIMISM", fill: "#FF0420" },
-    { dataKey: "BASE", fill: "#0052FF" },
-    { dataKey: "AVALANCHE", fill: "#E84142" },
+    { dataKey: "ETHEREUM", fill: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "BASE", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "OPTIMISM", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "POLYGON", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "ARBITRUM", fill: CHAIN_COLORS["arbitrum"] ?? "" },
+    { dataKey: "AVALANCHE", fill: CHAIN_COLORS["avalanche"] ?? "" },
 ];
 
 // Data

@@ -1,4 +1,4 @@
-import { API_REVALIDATE_SECONDS } from "@/lib/cache";
+import { API_REVALIDATE_SECONDS, API_BASE } from "@/lib/cache";
 
 interface AuthContractDataParams {
     chain: string;
@@ -11,7 +11,7 @@ interface AuthContractData {
 }
 
 export async function getAuthContractData({ chain, timeframe }: AuthContractDataParams): Promise<AuthContractData> {
-    const response = await fetch(`https://bundlebear-api.onrender.com/eip7702-authorized-contracts?chain=${chain}&timeframe=${timeframe}`, {
+    const response = await fetch(`${API_BASE}/eip7702-authorized-contracts?chain=${chain}&timeframe=${timeframe}`, {
         next: { revalidate: API_REVALIDATE_SECONDS },
     });
     if (!response.ok) {

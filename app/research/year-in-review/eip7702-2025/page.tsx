@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CHAIN_COLORS, TYPE_COLORS } from "@/lib/charts/palette";
 import Link from "next/link";
 import {
     Card,
@@ -64,7 +65,7 @@ export default function EIP7702YIR2025Page() {
                 {/* Section 1: Authorized Contracts */}
                 <div id="section1" className="flex flex-row gap-2 items-center">
                     <Shield />
-                    <h2 className="text-3xl font-bold tracking-tight">Authorized Contracts</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Authorized Contracts</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -101,7 +102,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Hacker vs Non-Hacker Authorized Wallets</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimplePieChart data={hacker_vs_nonhacker} />
+                            <SimplePieChart data={hacker_vs_nonhacker} headline={false} />
                         </CardContent>
                     </Card>
 
@@ -123,7 +124,7 @@ export default function EIP7702YIR2025Page() {
                 {/* Section 2: User Activity */}
                 <div id="section2" className="flex flex-row gap-2 items-center pt-7">
                     <Users />
-                    <h2 className="text-3xl font-bold tracking-tight">User Activity</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">User Activity</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -137,7 +138,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Monthly Transacting Non-Hacker Accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_active_noncrime} xaxis="DATE" yaxis="ACTIVE_ACCOUNTS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_active_noncrime} xaxis="DATE" yaxis="ACTIVE_ACCOUNTS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -158,7 +159,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Non-Hacker Transacting Accounts by Chain</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={noncrime_by_chain} 
                                 xaxis="DATE" 
                                 yaxis="ACTIVE_ACCOUNTS" 
@@ -183,7 +184,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Non-Hacker Smart Account Actions by Type</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={actions_by_type} 
                                 xaxis="DATE" 
                                 yaxis="NUM_ACTIONS" 
@@ -210,7 +211,7 @@ export default function EIP7702YIR2025Page() {
                 {/* Section 3: 7702 x 4337 */}
                 <div id="section3" className="flex flex-row gap-2 items-center pt-7">
                     <Zap />
-                    <h2 className="text-3xl font-bold tracking-tight">7702 x 4337</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">7702 x 4337</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -230,7 +231,7 @@ export default function EIP7702YIR2025Page() {
                             <CardTitle className="mx-auto">Monthly UserOps by EIP-7702 accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_7702_userops} xaxis="DATE" yaxis="USEROPS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_7702_userops} xaxis="DATE" yaxis="USEROPS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -271,27 +272,27 @@ export default function EIP7702YIR2025Page() {
 
 // Chart configurations
 const chainBarConfig = [
-    { dataKey: "bsc", fill: "#F0B90B" },
-    { dataKey: "base", fill: "#0052FF" },
-    { dataKey: "ethereum", fill: "#627EEA" },
-    { dataKey: "polygon", fill: "#8247E5" },
-    { dataKey: "arbitrum", fill: "#28A0F0" },
-    { dataKey: "optimism", fill: "#FF0420" },
-    { dataKey: "unichain", fill: "#FF007A" },
-    { dataKey: "gnosis", fill: "#04795B" },
+    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "" },
+    { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "unichain", fill: CHAIN_COLORS["unichain"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
 ];
 
 const actionTypeBarConfig = [
-    { dataKey: "eoa txn", fill: "#3B82F6" },
-    { dataKey: "relayed action", fill: "#8B5CF6" },
-    { dataKey: "self-initated txn", fill: "#22C55E" },
-    { dataKey: "erc-4337 userop", fill: "#F59E0B" },
+    { dataKey: "eoa txn", fill: TYPE_COLORS["eoa txn"] ?? "" },
+    { dataKey: "relayed action", fill: TYPE_COLORS["relayed action"] ?? "" },
+    { dataKey: "self-initated txn", fill: TYPE_COLORS["self-initated txn"] ?? "" },
+    { dataKey: "erc-4337 userop", fill: TYPE_COLORS["erc-4337 userop"] ?? "" },
 ];
 
 // Data
 const hacker_vs_nonhacker = [
-    { name: "Hacker", value: 2650916, fill: "#EF4444" },
-    { name: "Non-Hacker", value: 3977905, fill: "#22C55E" },
+    { name: "Hacker", value: 2650916, fill: "#ec4647" },
+    { name: "Non-Hacker", value: 3977905, fill: "#257de0" },
 ];
 
 const top_auth_contracts_all = [

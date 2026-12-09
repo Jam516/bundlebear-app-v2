@@ -1,4 +1,5 @@
 import { getBundlerData } from "@/app/actions/getBundlerData";
+import { labelFor } from "@/lib/charts/palette";
 import { Metadata } from "next";
 import { TimeSelect } from "@/components/time-select";
 import {
@@ -45,15 +46,15 @@ export default async function BundlerPage({ params }: { params: tParams }) {
             timeframe === 'month' ? 'Monthly' :
                 'Weekly';
 
-    const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+    const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">ERC-4337 Bundlers</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Bundlers</h2>
             </div>
-            <div className="flex justify-center">
-                <DataTable columns={bundlercolumns} data={data.leaderboard} entity={false} />
+            <div className="bb-table-card">
+                <DataTable columns={bundlercolumns} data={data.leaderboard} entity={false} caption={`All-time totals, ${chain === 'all' ? 'all chains' : labelFor(chain)}, ranked by UserOps bundled. Not affected by the period switch.`} />
             </div>
             <TimeSelect />
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
@@ -61,7 +62,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOps Bundled"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} />
                     </CardContent>
                 </Card>
@@ -69,7 +70,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOp Marketshare"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -79,15 +80,15 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " OnChain Revenue"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
-                        <UnifiedBarChart data={data.revenue_chart} xaxis={"DATE"} yaxis={"REVENUE"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} usd={true} />
+                    <CardContent>
+                        <UnifiedBarChart data={data.revenue_chart} xaxis={"DATE"} yaxis={"REVENUE"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} usd={true} subtitle="Net on-chain revenue (fees received minus gas paid), USD, by bundler" />
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Active Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedLineChart data={data.accounts_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"BUNDLER_NAME"} lineConfig={BUNDLER_LINES} />
                     </CardContent>
                 </Card>
@@ -97,7 +98,7 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " Bundle Txns Failed due to Frontrunning"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <UnifiedBarChart data={data.frontrun_chart} xaxis={"DATE"} yaxis={"NUM_BUNDLES"} segment={"BUNDLER_NAME"} barConfig={BUNDLER_BARS} />
                     </CardContent>
                 </Card>
@@ -105,25 +106,25 @@ export default async function BundlerPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " % Bundle Txns Frontran"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
-                        <MultiopBarChart data={data.frontrun_pct_chart} xaxis={"DATE"} yaxis={"PCT_FRONTRUN"} />
+                    <CardContent>
+                        <MultiopBarChart data={data.frontrun_pct_chart} xaxis={"DATE"} yaxis={"PCT_FRONTRUN"} subtitle="% of bundle txns that failed because they were frontrun" />
                     </CardContent>
                 </Card>
             </div>
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>{chainlabel + " Multi-UserOp Bundles " + titleparam + " % Share"}</CardTitle>
+                        <CardTitle>{chainlabel + titleparam + " Multi-UserOp Bundles % Share"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
-                        <MultiopBarChart data={data.multi_userop_chart} xaxis={"DATE"} yaxis={"PCT_MULTI_USEROP"} />
+                    <CardContent>
+                        <MultiopBarChart data={data.multi_userop_chart} xaxis={"DATE"} yaxis={"PCT_MULTI_USEROP"} subtitle="% of bundle txns with more than one UserOp" />
                     </CardContent>
                 </Card>
                 {/* <Card>
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " UserOp Marketshare"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <BundlerBarChart data={data.userops_chart} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"BUNDLER_NAME"} isPercentage={true} />
                     </CardContent>
                 </Card> */}

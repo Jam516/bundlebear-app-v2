@@ -1,3 +1,7 @@
+// Which series each chart shows (and in which stack order), with colours from
+// the validated palette in lib/charts/palette.ts. Colour follows the entity.
+import { CHAIN_COLORS } from "@/lib/charts/palette";
+
 export type BarConfig = {
     dataKey: string;
     fill: string;
@@ -5,13 +9,12 @@ export type BarConfig = {
 };
 
 export const CHAIN_AREAS_7702: BarConfig[] = [
-    { dataKey: "ethereum", fill: "#777780", stroke: "#777780" },
-    { dataKey: "bsc", fill: "#F0B90B", stroke: "#F0B90B" },
-    { dataKey: "base", fill: "#90C2E7", stroke: "#90C2E7" },
-    { dataKey: "optimism", fill: "#D1345B", stroke: "#D1345B" },
-    { dataKey: "arbitrum", fill: "#3454D1", stroke: "#3454D1" },
-    { dataKey: "unichain", fill: "#ff38c7", stroke: "#ff38c7" },
-    { dataKey: "polygon", fill: "#A982ED", stroke: "#A982ED" },
-    { dataKey: "gnosis", fill: "#0d8f75", stroke: "#0d8f75" }
-    // { dataKey: "cross-chain", fill: "#823038", stroke: "#823038" }
+    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "", stroke: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "", stroke: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "bsc", fill: CHAIN_COLORS["bsc"] ?? "", stroke: CHAIN_COLORS["bsc"] ?? "" },
+    { dataKey: "gnosis", fill: CHAIN_COLORS["gnosis"] ?? "", stroke: CHAIN_COLORS["gnosis"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "", stroke: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "unichain", fill: CHAIN_COLORS["unichain"] ?? "", stroke: CHAIN_COLORS["unichain"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "", stroke: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "", stroke: CHAIN_COLORS["arbitrum"] ?? "" },
 ];

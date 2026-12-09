@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CHAIN_COLORS } from "@/lib/charts/palette";
 import Link from "next/link";
 import {
     Card,
@@ -57,7 +58,7 @@ export default function YIR2023Page() {
                 {/* Section 1: User Insights */}
                 <div id="section1" className="flex flex-row gap-2 items-center">
                     <Users />
-                    <h2 className="text-3xl font-bold tracking-tight">User Insights</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">User Insights</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -72,7 +73,7 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly UserOps</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_ops} xaxis="DATE" yaxis="USEROPS" usd={false} />
                         </CardContent>
                     </Card>
 
@@ -83,14 +84,14 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly Active Accounts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_active_accounts} xaxis="DATE" yaxis="ACTIVES" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_active_accounts} xaxis="DATE" yaxis="ACTIVES" usd={false} />
                         </CardContent>
                     </Card>
 
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 10 most used protocols</h3>
                     <p>Here are the protocols that ERC-4337 accounts used the most this year:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={appcolumns} data={top_five_apps} entity={false} />
                         </CardContent>
                     </Card>
@@ -110,7 +111,7 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Chains Share of Monthly UserOps</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <UnifiedBarChart 
+                            <UnifiedBarChart headline={false} 
                                 data={month_chain_ops} 
                                 xaxis="DATE" 
                                 yaxis="NUM_USEROPS" 
@@ -125,7 +126,7 @@ export default function YIR2023Page() {
                 {/* Section 2: Bundler Performance */}
                 <div id="section2" className="flex flex-row gap-2 items-center pt-7">
                     <Layers />
-                    <h2 className="text-3xl font-bold tracking-tight">Bundler Performance</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Bundler Performance</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -139,14 +140,14 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly Bundle Transactions</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_txns} xaxis="DATE" yaxis="NUM_TRANSACTIONS" usd={false} />
+                            <SimpleLineChart headline={false} data={monthly_txns} xaxis="DATE" yaxis="NUM_TRANSACTIONS" usd={false} />
                         </CardContent>
                     </Card>
 
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 5 Bundlers</h3>
                     <p>Here are the Bundlers who had the most activity in 2023:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={bundlercolumns} data={top_bundlers} entity={false} />
                         </CardContent>
                     </Card>
@@ -163,7 +164,7 @@ export default function YIR2023Page() {
                 {/* Section 3: Paymaster Activity */}
                 <div id="section3" className="flex flex-row gap-2 items-center pt-7">
                     <Coins />
-                    <h2 className="text-3xl font-bold tracking-tight">Paymaster Activity</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Paymaster Activity</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -179,14 +180,14 @@ export default function YIR2023Page() {
                             <CardTitle className="mx-auto">Monthly Paymaster Volume</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <SimpleLineChart data={monthly_paymaster} xaxis="DATE" yaxis="GAS_SPENT" usd={true} />
+                            <SimpleLineChart headline={false} data={monthly_paymaster} xaxis="DATE" yaxis="GAS_SPENT" usd={true} />
                         </CardContent>
                     </Card>
 
                     <h3 className="text-xl font-bold tracking-tight pt-6">Top 5 Paymasters</h3>
                     <p>Here are the Paymasters who had the most volume this year:</p>
                     <Card className="border-2">
-                        <CardContent className="pt-6">
+                        <CardContent className="pt-1">
                             <DataTable columns={paymastermincolumns} data={top_paymasters} entity={false} />
                         </CardContent>
                     </Card>
@@ -201,7 +202,7 @@ export default function YIR2023Page() {
                 {/* Section 4: Factories and Wallets */}
                 <div id="section4" className="flex flex-row gap-2 items-center pt-7">
                     <Wallet />
-                    <h2 className="text-3xl font-bold tracking-tight">Factories and Wallets</h2>
+                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Factories and Wallets</h2>
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -236,11 +237,11 @@ export default function YIR2023Page() {
 
 // Chart configuration for chains
 const chainBarConfig = [
-    { dataKey: "ethereum", fill: "#627EEA" },
-    { dataKey: "polygon", fill: "#8247E5" },
-    { dataKey: "arbitrum", fill: "#28A0F0" },
-    { dataKey: "optimism", fill: "#FF0420" },
-    { dataKey: "base", fill: "#0052FF" },
+    { dataKey: "ethereum", fill: CHAIN_COLORS["ethereum"] ?? "" },
+    { dataKey: "base", fill: CHAIN_COLORS["base"] ?? "" },
+    { dataKey: "optimism", fill: CHAIN_COLORS["optimism"] ?? "" },
+    { dataKey: "polygon", fill: CHAIN_COLORS["polygon"] ?? "" },
+    { dataKey: "arbitrum", fill: CHAIN_COLORS["arbitrum"] ?? "" },
 ];
 
 // Data

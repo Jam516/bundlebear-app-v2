@@ -1,22 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import { useRouter } from 'next/navigation'
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePathname } from 'next/navigation'
 
 export function ChainTabs4337() {
     const router = useRouter();
+    // Show that a switch is under way: the next page can take a few seconds.
+    const [isPending, startTransition] = useTransition();
     const pathname = usePathname();
     const [activeTab, setActiveTab] = useState("all");
 
     const handleTabChange = (newValue: string) => {
+        setActiveTab(newValue);
         const segments = pathname.split("/");
 
         if (segments[1] === 'entity') {
-            return router.push(`/${segments[1]}/${newValue}/${segments[3]}/${segments[4]}`);
+            return startTransition(() => router.push(`/${segments[1]}/${newValue}/${segments[3]}/${segments[4]}`));
         } else {
-            return router.push(`/${segments[1]}/${newValue}`);
+            return startTransition(() => router.push(`/${segments[1]}/${newValue}`));
         }
     };
 
@@ -34,7 +37,7 @@ export function ChainTabs4337() {
     }
 
     return (
-        <Tabs defaultValue="all" className="space-y-4 pt-6" onValueChange={handleTabChange} value={activeTab}>
+        <Tabs data-pending={isPending ? "" : undefined} aria-busy={isPending} defaultValue="all" className="space-y-4 pt-6" onValueChange={handleTabChange} value={activeTab}>
             <TabsList>
                 <TabsTrigger value="all">Cross-chain</TabsTrigger>
                 <TabsTrigger value="base">Base</TabsTrigger>

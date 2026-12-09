@@ -1,4 +1,5 @@
 import { getActivationData } from "@/app/actions/getAccountActivationData";
+import { labelFor } from "@/lib/charts/palette";
 import { Metadata } from "next";
 import { TimeSelect } from "@/components/time-select";
 import {
@@ -42,12 +43,12 @@ export default async function ActivationPage({ params }: { params: tParams }) {
             timeframe === 'month' ? 'Monthly' :
                 'Weekly';
 
-    const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+    const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
     return (
-        <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+        <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">ERC-4337 Account Activation</h2>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Account Activation</h2>
             </div>
             <Separator />
             <p className="text-sm">This page tracks account activations .ie the first time each account makes a UserOp. These new accounts are created in three main ways:</p>
@@ -61,7 +62,7 @@ export default async function ActivationPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " New Accounts by Provider"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChart data={data.new_users_provider_chart} />
                     </CardContent>
                 </Card>
@@ -71,7 +72,7 @@ export default async function ActivationPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " New Accounts Market Share by Provider"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         <DynamicBarChart data={data.new_users_provider_chart} isPercentage={true} />
                     </CardContent>
                 </Card>
@@ -81,7 +82,7 @@ export default async function ActivationPage({ params }: { params: tParams }) {
                     <CardHeader>
                         <CardTitle>{chainlabel + titleparam + " New Accounts"}</CardTitle>
                     </CardHeader>
-                    <CardContent className="pl-1">
+                    <CardContent>
                         {chain != 'all' ? <SimpleBarChart data={data.new_users_chain_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} /> : <UnifiedBarChart data={data.new_users_chain_chart} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"CHAIN"} barConfig={CHAIN_BARS} />}
                     </CardContent>
                 </Card>

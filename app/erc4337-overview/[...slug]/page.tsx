@@ -1,4 +1,5 @@
 import { getOverviewData } from "@/app/actions/getOverviewData"
+import { labelFor } from "@/lib/charts/palette";
 import { Metadata } from "next";
 import { StatCard } from "@/components/stat-card";
 import { TimeSelect } from "@/components/time-select";
@@ -42,14 +43,15 @@ export default async function OverviewPage({ params }: { params: tParams }) {
       timeframe === 'month' ? 'Monthly' :
         'Weekly';
 
-  const chainlabel = chain === 'all' ? " " : `${chain.charAt(0).toUpperCase() + chain.slice(1)} `;
+  const chainlabel = chain === 'all' ? "All-chain " : `${labelFor(chain)} `;
 
   return (
-    <div className="flex flex-col space-y-4 p-8 font-[family-name:var(--font-inter-sans)]">
+    <div className="flex min-w-0 flex-col space-y-4 p-4 md:p-8 font-[family-name:var(--font-inter-sans)]">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">ERC-4337 Metrics</h2>
+        <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">ERC-4337 Metrics</h2>
       </div>
-      <div className="grid gap-4 md:grid-cols-4">
+      <p className="bb-stat-scope">{`${chain === 'all' ? 'All chains' : labelFor(chain)}, to date. Not affected by the period switch.${chain === 'all' ? ' Accounts count each wallet once, even if it is active on several chains.' : ''}`}</p>
+      <div className="grid gap-3 grid-cols-2 md:gap-4 md:grid-cols-4">
         <StatCard
           title="Total UserOps"
           content={data.userops[0].NUM_USEROPS.toLocaleString()}
@@ -85,15 +87,15 @@ export default async function OverviewPage({ params }: { params: tParams }) {
           <CardHeader>
             <CardTitle>{chainlabel + titleparam + " Active Smart Accounts"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             {chain != 'all' ? <SimpleBarChart data={data.monthly_active_accounts} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} /> : <UnifiedBarChart data={data.monthly_active_accounts} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"CHAIN"} barConfig={CHAIN_BARS} />}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>{chainlabel + titleparam + " Sucessful UserOps"}</CardTitle>
+            <CardTitle>{chainlabel + titleparam + " Successful UserOps"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             {chain != 'all' ? <SimpleBarChart data={data.monthly_userops} xaxis={"DATE"} yaxis={"NUM_USEROPS"} /> : <UnifiedBarChart data={data.monthly_userops} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"CHAIN"} barConfig={CHAIN_BARS} />}
           </CardContent>
         </Card>
@@ -104,15 +106,15 @@ export default async function OverviewPage({ params }: { params: tParams }) {
             <CardHeader>
               <CardTitle>{chainlabel + titleparam + " Active Smart Accounts Marketshare"}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-1">
+            <CardContent>
               <UnifiedBarChart data={data.monthly_active_accounts} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"CHAIN"} barConfig={CHAIN_BARS} isPercentage={true} />
             </CardContent>
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>{chainlabel + titleparam + " Sucessful UserOps Marketshare"}</CardTitle>
+              <CardTitle>{chainlabel + titleparam + " Successful UserOps Marketshare"}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-1">
+            <CardContent>
               <UnifiedBarChart data={data.monthly_userops} xaxis={"DATE"} yaxis={"NUM_USEROPS"} segment={"CHAIN"} barConfig={CHAIN_BARS} isPercentage={true} />
             </CardContent>
           </Card>
@@ -127,7 +129,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
           <CardHeader>
             <CardTitle>{chainlabel + titleparam + " Active Accounts by Userop Quantity"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             <SBACChart data={data.accounts_by_category} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"CATEGORY"} usd={false} />
           </CardContent>
         </Card>
@@ -137,16 +139,16 @@ export default async function OverviewPage({ params }: { params: tParams }) {
           <CardHeader>
             <CardTitle>{chainlabel + titleparam + " Bundler Revenue"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
-            {chain != 'all' ? <SimpleBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} usd={true} /> : <UnifiedBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} />}
+          <CardContent>
+            {chain != 'all' ? <SimpleBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} usd={true} subtitle="Net on-chain bundler revenue (fees received minus gas paid), USD" /> : <UnifiedBarChart data={data.monthly_bundler_revenue} xaxis={"DATE"} yaxis={"REVENUE"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} subtitle="Net on-chain bundler revenue (fees received minus gas paid), USD, by chain" />}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle>{chainlabel + titleparam + " Paymaster Gas Spend"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
-            {chain != 'all' ? <SimpleBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} usd={true} /> : <UnifiedBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} />}
+          <CardContent>
+            {chain != 'all' ? <SimpleBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} usd={true} subtitle="Gas paid by paymasters, USD" /> : <UnifiedBarChart data={data.monthly_paymaster_spend} xaxis={"DATE"} yaxis={"GAS_SPENT"} segment={"CHAIN"} barConfig={CHAIN_BARS} usd={true} subtitle="Gas paid by paymasters, USD, by chain" />}
           </CardContent>
         </Card>
       </div>
@@ -155,7 +157,7 @@ export default async function OverviewPage({ params }: { params: tParams }) {
           <CardHeader>
             <CardTitle>{chainlabel + " Active Accounts by " + titleparam + " UserOps Made"}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-1">
+          <CardContent>
             <UnifiedBarChart data={data.accounts_by_category} xaxis={"DATE"} yaxis={"NUM_ACCOUNTS"} segment={"CATEGORY"} barConfig={ENGAGEMENT_BARS} />
           </CardContent>
         </Card>
